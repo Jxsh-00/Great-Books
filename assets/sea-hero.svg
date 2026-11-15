@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1100" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="900" y1="0" x2="900" y2="700" gradientUnits="userSpaceOnUse"><stop stop-color="#6c8582"/><stop offset=".47" stop-color="#b68c79"/><stop offset="1" stop-color="#e19c77"/></linearGradient>
+    <linearGradient id="water" x1="900" y1="490" x2="900" y2="1100" gradientUnits="userSpaceOnUse"><stop stop-color="#305b5d"/><stop offset=".5" stop-color="#1c464d"/><stop offset="1" stop-color="#0b2c35"/></linearGradient>
+    <linearGradient id="glow" x1="1350" y1="260" x2="1280" y2="750" gradientUnits="userSpaceOnUse"><stop stop-color="#f3c29a" stop-opacity=".6"/><stop offset="1" stop-color="#eab191" stop-opacity="0"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#f3d1a8"/><stop offset="1" stop-color="#e4a07f"/></radialGradient>
+    <linearGradient id="shadow" x1="900" y1="690" x2="900" y2="1100" gradientUnits="userSpaceOnUse"><stop stop-color="#12373e" stop-opacity="0"/><stop offset="1" stop-color="#061e27" stop-opacity=".72"/></linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="38"/></filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1800v560H0z"/>
+  <circle cx="1370" cy="300" r="174" fill="#efb694" opacity=".13" filter="url(#blur)"/>
+  <circle cx="1370" cy="300" r="99" fill="url(#sun)" opacity=".9"/>
+  <path fill="url(#glow)" d="M1295 388h150l355 330H930z" opacity=".48"/>
+  <path fill="#79847b" opacity=".5" d="m0 459 182-29 181 27 145-35 189 22 123-34 142 26 128-29 182 42 130-28 198 35v136H0z"/>
+  <path fill="#596e69" opacity=".38" d="m0 505 141-22 188 29 141-43 166 24 167-39 114 34 147-25 151 38 151-29 210 34 124-15v115H0z"/>
+  <path fill="url(#water)" d="M0 532h1800v568H0z"/>
+  <path fill="#d8a080" opacity=".6" d="M1210 532h320l270 98h-460z"/>
+  <path fill="#eab690" opacity=".3" d="M1290 532h140l210 52h-240z"/>
+  <path fill="#86a398" opacity=".28" d="M0 577c120-10 194 13 305 1 112-12 171-11 272 3 101 15 184 2 284-7 101-10 195-5 285 11 90 15 192-5 301-6 109 0 207 13 353 8v17H0z"/>
+  <g stroke="#98b0a3" stroke-opacity=".35" stroke-width="2">
+    <path d="M1030 620c93-11 171 12 247 5m45-4c69-10 115 9 188 1m-380 40c117-13 200 11 303 0m-481 48c85-9 126 3 202-4m109 2c103-10 169 12 259-1m-390 53c148-13 196 11 326 0m-660 52c96-9 166 6 252-2m212 8c110-7 189 11 271 0m-312 57c74-8 132 6 206-1M791 901c124-9 201 8 314 2m150-9c106-9 208 9 322-1M0 682c72-10 133 6 211 0m-90 73c107-12 160 10 241 0M22 850c96-8 135 8 206 1m-88 78c86-7 137 5 221-2"/>
+  </g>
+  <path fill="url(#shadow)" d="M0 620h1800v480H0z"/>
+  <!-- distant skiffs -->
+  <g fill="#183b40" opacity=".65"><path d="m1110 571 77-1-10 7h-60z"/><path d="M1144 569v-25h2v25z"/><path d="m1480 592 59-1-7 6h-47z"/><path d="M1504 591v-19h2v19z"/></g>
+  <!-- marlin shape beneath the surface -->
+  <g transform="translate(540 824) rotate(-7)" opacity=".42" stroke="#8ca69c" stroke-width="3">
+    <path d="M4 40c71-35 154-40 242-4-60 5-104 20-151 30-36 8-67-3-91-26Z" fill="#75938a" fill-opacity=".1"/>
+    <path d="m239 35 69-34-27 42 24 40-67-28" fill="#75938a" fill-opacity=".1"/>
+    <path d="m76 23 39-49-5 56m-59 20L19 76"/>
+    <path d="M8 40-28 4"/>
+    <circle cx="65" cy="34" r="3" fill="#c3c7a9" stroke="none"/>
+  </g>
+  <!-- foreground water bands -->
+  <g fill="#0a2830" opacity=".62"><path d="M0 1004c237-19 365 19 598 6s418-18 594-2 405 12 608-2v94H0z"/><path d="M0 963c88-12 183 13 282 4 102-8 187-10 272 2v11c-116-4-179 6-280 1-97-5-170-7-274 3z"/></g>
+  <path fill="#adc1ae" opacity=".2" d="M0 733c124-9 183 13 289 0 100-12 196-8 265 5 95 18 192 5 301-5 123-11 170 13 280 3 106-9 198-5 274 8 93 15 251-11 391-4v4c-124 3-252 25-383 10-98-11-177-16-279-3-116 15-207 17-303 2-115-18-204-3-296 4-103 8-190-12-295-3-94 8-143-4-244-1z"/>
+</svg>

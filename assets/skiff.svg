@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 96" fill="none">
+  <defs>
+    <linearGradient id="wood" x1="13" y1="12" x2="31" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#b69a72"/><stop offset=".48" stop-color="#8e7155"/><stop offset="1" stop-color="#55483b"/></linearGradient>
+    <filter id="skiff-shadow" x="2" y="2" width="40" height="92" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+  <path d="M22 8c8 10 12 24 12 39 0 18-5 31-12 42C15 78 10 65 10 47c0-15 4-29 12-39Z" fill="#000b14" opacity=".45" filter="url(#skiff-shadow)"/>
+  <path d="M22 4c8 11 12 25 12 42 0 18-5 33-12 46C14 79 10 64 10 46 10 29 14 15 22 4Z" fill="url(#wood)" stroke="#c1af8e" stroke-width="1.2"/>
+  <path d="M16 16c4 5 8 5 12 0m-15 13c6 5 12 5 18 0m-18 14c6 4 12 4 18 0m-17 14c5 4 10 4 15 0m-13 14c4 3 8 3 12 0" stroke="#c8baa0" stroke-opacity=".7" stroke-width="1"/>
+  <!-- Santiago seated at the center of the narrow dory -->
+  <circle cx="22" cy="38" r="4.1" fill="#b29a78"/>
+  <path d="M17 36c.8-4.6 3-6.8 5.7-6.8 2.6 0 4.6 2.2 5.2 6.2-3-1.1-7.5-1.1-10.9.6Z" fill="#9b8466"/>
+  <path d="M17 43c3-2.7 7-2.7 10 0l2.4 13H15l2-13Z" fill="#294754" stroke="#c3ad8c" stroke-width=".7"/>
+  <path d="m18 54-2 8m10-8 2 8" stroke="#b8a58a" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- oars, handline and a small coil of tackle -->
+  <path d="M17 51 5 59m22-8 12 8" stroke="#c0b093" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="m5 59-2 5 5-2m28-3 5 3-2-5" fill="#c0b093"/>
+  <path d="M24 44c4 7 2 13 5 19m-9 14c1-3 5-3 6 0s-1 5-4 5-4-2-2-4" stroke="#c1b9a7" stroke-width="1"/>
+  <path d="M18 89h8" stroke="#c9b99a" stroke-width="1.4" stroke-linecap="round"/>
+</svg>
