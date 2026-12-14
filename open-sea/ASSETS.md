@@ -1,4 +1,8 @@
-# Production inventory · Phase 5A
+# Production inventory · Phase 5B
+
+Reader-only assets use the existing local fonts, one inline original SVG diagram, HTML and CSS. Six new reader-*.webp images total 218,662 bytes. These are 896 × 560 site-renderer exports at time 1.6 and WebP quality 0.72. They use prologue/0, cuba/0.4, encounter/0.83, open-sea/0.5, return/0.66 and reflection/0.82. Decorative crops reinforce the primary prose. No camera, shader or model changes. The iceberg diagram has visible HTML text on both sides of the waterline and equivalent prose for all three states. No external runtime resources, new dependencies, bundled literary texts, slides or review media.
+
+## Production inventory · Phase 5A
 
 [Runtime and measurements](PRODUCTION.md) · [Approved baseline](../../phase-3a/DESIGN.md)
 

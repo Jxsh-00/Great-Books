@@ -1,4 +1,10 @@
-# Phase 5A · The Old Man and the Sea
+# Phase 5B · The Old Man and the Sea
+
+[Start with the Pulitzer Prize](http://127.0.0.1:8744/reader.html#t0) · [Voyage](http://127.0.0.1:8744/) · [Academic compliance](../ACADEMIC.md) · [Review captures](../../phase-5b-review/index.html)
+
+Start the same loopback server with the commands under Run locally. Use Topics on a phone. Follow an in-text citation to its entry and use browser Back to resume. A voyage link in the reader returns to the saved scene when entered from the film. See [production notes](PRODUCTION.md) for current test instructions, limitations and measurements. The older technical records below describe earlier milestones.
+
+## Phase 5A · The Old Man and the Sea
 
 [Launch the voyage](http://127.0.0.1:8744/) · [Guide](http://127.0.0.1:8744/reader.html#t0) · [Review frames and film](../../phase-5a-review/index.html)
 

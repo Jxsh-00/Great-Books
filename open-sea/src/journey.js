@@ -7,9 +7,9 @@ function chapter(number,id,name,length,landing,topic,link,copy,poster,descriptio
 }
 export const chapters=[
   chapter(1,'prologue','Prologue',1.05,0,0,'The Pulitzer Prize','The Old Man<br><em>and the Sea</em>','dawn','A lone fisherman rows towards the first light of dawn.'),
-  chapter(2,'cuba','Hemingway’s Cuba',1.4,.4,0,'The author and Cuba','Hemingway knew<br><em>these waters.</em>','harbor','Palms, shutters and boats along an imagined Cuban waterfront.'),
+  chapter(2,'cuba','Hemingway’s Cuba',1.4,.4,10,'The author and Cuba','Hemingway knew<br><em>these waters.</em>','harbor','Palms, shutters and boats along an imagined Cuban waterfront.'),
   chapter(3,'days','Eighty-four days',1.18,.48,1,'Santiago and Manolin','Eighty-four days<br><em>without a catch.</em>','gear','Coiled fishing line and cork floats in the worn stern.'),
-  chapter(4,'departure','Departure',1.45,.21,2,'The story so far','On day 85, he rows<br><em>farther out.</em>','leave','Santiago rows away from the pier.'),
+  chapter(4,'departure','Departure',1.45,.21,2,'The story in ten scenes','On day 85, he rows<br><em>farther out.</em>','leave','Santiago rows away from the pier.'),
   chapter(5,'open-sea','Open sea',2.6,.5,4,'Isolation at sea','How small<br><em>a skiff can be.</em>',50,'The skiff and its thin wake surrounded by open water.'),
   chapter(6,'encounter','The encounter',2.2,.83,3,'Santiago and the marlin','Can you admire<br>what you <em>hunt?</em>','dive','A line descends through sunlit water to a blue marlin.'),
   chapter(7,'struggle','The struggle',2.55,.52,4,'Endurance and pride','He holds<br><em>the line.</em>','hold','Day gives way to night as Santiago holds the line.'),

@@ -1,3 +1,47 @@
+# Phase 5B · Academic integration
+
+[Reader](http://127.0.0.1:8744/reader.html#t0) · [Matrix and sources](../ACADEMIC.md) · [Rendered evidence](../../phase-5b-review/index.html) · [Inventory](ASSETS.md)
+
+The reader is a separate HTML document. Its stylesheet uses native fragment targets, including targets inside an article. Without selector support all articles can be read in order. The content remains in HTML. The script in src/reader.js adds a skip link, current topic, title and scene buttons for the iceberg. The motif index works by fragment navigation. src/return.js restores a validated chapter, fraction, quality and opt-in audio. No renderer is imported by the guide. The cinematic code changes are limited to labels, reading destinations and a direct Credits link. A shorter return label keeps the sticky header usable when space is limited.
+
+| Chapter | Reading address and purpose |
+|---|---|
+| 01 Prologue | #t0 award terms and original interpretation |
+| 02 Hemingway’s Cuba | #t10 life and fishing, followed by #t11 context |
+| 03 Eighty-four days | #t1 relationships and setting |
+| 04 Departure | #t2 whole plot in scene order |
+| 05 Open sea | #t4 isolation, scale and recurring wishes |
+| 06 The encounter | #t3 kinship with prey and narrative perspective |
+| 07 The struggle | #t4 endurance and pride |
+| 08 Loss to the sharks | #t5 meaning of the skeleton |
+| 09 Return | #t5 return, mast and Manolin |
+| 10 Reflection | #t7 present relevance, direct #t8 conclusion, #t9 Works Cited, #about credits |
+
+## Local verification · 14 December 2026
+
+Run `npm.cmd test` here. With the local server running, use the existing Playwright Chromium installation outside the site. Pass a fresh page to `checkJourney(page)` from tests/browser.mjs and its browser to `checkReader(browser)` from tests/reader-browser.mjs. No test runner dependencies are shipped.
+
+- 15 Node tests passed. The existing browser journey passed live and still traversal, 40 rapid jumps, replay, history, refresh, deep-link precision, guide return, sound preference, orientation, quality, reduced motion and context recovery.
+- The reader browser test passed 15 direct destinations, all 90 internal source links including the edition note, all ten live chapter links at fraction 0.56273 and Lean, credits round trip, three iceberg states, five keyboard motif jumps, mobile keyboard contents, Back/Forward and refresh, failed Three.js load and the 15-topic no-script path. A preliminary immediate-click run showed a prologue fraction mismatch. The regression now waits for the requested chapter position and document load before checking the return URL. A separate series of 15 additional returns across five sizes passed, including enlarged headers. Retest during Phase 6 with slow loading.
+- 150 layout cases combined 15 sections, five Chromium viewports (1440 × 900, 390 × 844, 320 × 568, 768 × 1024, 844 × 390) and 100% or 200% root text. Checked viewport overflow, article visibility, heading position, header collisions and selected element widths. Captured both primary layouts for every section, plus reflection credits and five camera markers (final at 99.999% to stay inside the chapter).
+- The design detector reported palette pairings across both halves of the iceberg. Verified 120 label and caption placements across three states and ten viewport/scale combinations. The dark labels sit on the pale upper field, and the lower labels use light ink on dark water. The stacked view puts both on navy. Retained the approved ivory, Geist and compact display leads, with separate body line spacing. This is targeted verification. Physical devices, projection, assistive technology, extended load tests, network challenges and final editorial acceptance remain for Phase 6.
+
+### Reader transfer
+
+Fresh Chromium contexts on the loopback gzip server. Sum of navigation and resource transferSize, including transfer overhead and local fonts. No third-party requests until an external source link is followed.
+
+| Entry | Bytes |
+|---|---:|
+| Pulitzer entry at desktop or phone width | 167,010 |
+| Pulitzer entry, scripts disabled at 320 px | 159,428 |
+| Direct themes link | 215,186 |
+| Direct Iceberg Theory or Works Cited | 167,010 |
+| All 15 topics in one document | 356,746 |
+
+The browser can request the default dawn image before resolving a fragment. The complete journey through the reader is below 500,000 bytes even with the six original reader exports. No new benchmark of sustained cinematic frame rate was made in this phase.
+
+---
+
 # Phase 5A · Integrated voyage
 
 [Launch](http://127.0.0.1:8744/) · [Reading guide](http://127.0.0.1:8744/reader.html#t0) · [Local evidence](../../phase-5a-review/index.html) · [Academic requirements](../ACADEMIC.md)

@@ -9,12 +9,14 @@ if(p>=0 && p<=1){
   const names={harbor:'Hemingway’s Cuba',return:'Return',dive:'The encounter',light:'The struggle'}
   if(Object.hasOwn(names,study)){
     params.set('study',study)
-    document.querySelector('.return').lastChild.data=names[study]
+    document.querySelector('.destination').textContent=names[study]
   }
   if(['high','lean','static'].includes(quality))params.set('quality',quality)
   if(q.get('audio')==='on')params.set('audio','on')
   const link=document.querySelector('.return')
-  if(chapter)link.lastChild.data=chapter.name
+  const name=link.querySelector('.destination')
+  if(chapter)name.textContent=chapter.name
+  link.setAttribute('aria-label','Back to the voyage · '+name.textContent)
   if(study==='sea')params.set('study','sea')
   link.href='index.html'+(params.size?'?'+params:'')+(chapter?'#'+chapter.id+'/'+p:'')
 }

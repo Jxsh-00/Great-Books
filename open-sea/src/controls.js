@@ -14,7 +14,7 @@ export function controls(go){
   $('.pins').remove()
   $('.studies').remove()
   $('dialog .readlink').insertAdjacentHTML('afterend','<a class="readlink credits" href="reader.html#about">About the Project</a>')
-  $('.chapter').insertAdjacentHTML('afterend','<div class="finish" hidden><a class="readlink" href="reader.html#t8">Conclusion</a><a class="readlink" href="reader.html#t9">Works Cited</a><a href="#prologue">Replay ↺</a></div>')
+  $('.chapter').insertAdjacentHTML('afterend','<div class="finish" hidden><a class="readlink" href="reader.html#t8">Conclusion</a><a class="readlink" href="reader.html#t9">Works Cited</a><a class="readlink" href="reader.html#about">Credits</a><a href="#prologue">Replay ↺</a></div>')
   $('.brand').href='#'+chapters[0].id
   $('.brand').setAttribute('aria-label','Great Books, beginning')
   $('#title').innerHTML='Chapters'

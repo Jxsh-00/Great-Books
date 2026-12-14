@@ -2,7 +2,7 @@ import {timeline,clamp,smooth} from './timeline.js'
 
 // Review routes share the same five stops and guide anchors as the sea.
 export const studies={
-  harbor:['02','Hemingway’s Cuba',0,'The author and Cuba','Hemingway knew<br><em>these waters.</em>',
+  harbor:['02','Hemingway’s Cuba',10,'The author and Cuba','Hemingway knew<br><em>these waters.</em>',
     'Quayside|Moorings|Past the pier|Leaving shore|Both oars','A fishing village with palms, wooden boats and a pier. An imagined Cuban waterfront.'],
   return:['09','Return',5,'What remains','What comes<br><em>home?</em>',
     'Both oars|First lights|Near shore|Moorings|Quayside','The skiff nearing an imagined waterfront at dusk.'],

@@ -1,0 +1,163 @@
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorantgaramond-normal500.woff2);font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorantgaramond-italic500.woff2);font-style:italic;font-weight:500;font-display:swap}
+@font-face{font-family:"Geist";src:url(fonts/geist-normal400.woff2);font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Geist";src:url(fonts/geist-normal500.woff2);font-style:normal;font-weight:500;font-display:swap}
+*{box-sizing:border-box}
+:root{
+  --ink:#0b1d2a;--paper:#f3f1e8;--gold:#c4a56a;--deep:#173b49;--foam:#91c2b5;
+  --ochre:#74511d;--rule:#173b4930;--serif:"Cormorant Garamond",Georgia,serif;
+  --bar:3.5rem;--measure:min(87%,74.375rem);
+  background:var(--paper);color:var(--ink);font:400 100%/1.5 Geist,Arial,sans-serif;
+  font-variant-numeric:tabular-nums;scrollbar-color:#927947 var(--paper);
+  scroll-padding-top:var(--bar);overflow-wrap:anywhere
+}
+body,h1,h2,p,figure,ol,ul,dl,dd,blockquote{margin:0}
+[hidden]{display:none!important}
+::selection{background:var(--foam);color:var(--ink)}
+svg{width:1.2rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit;text-underline-offset:.22em;text-decoration-color:#97712e}
+a:hover{color:var(--ochre);text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
+:where(article,nav,li,h2)[tabindex]:focus{outline:none}
+:where(a,button,h2,.ref){scroll-margin-block:1rem}
+b{font-weight:500}
+#skip{position:fixed;top:-20rem;left:5%;z-index:4;padding:.7rem;background:var(--ink);color:var(--paper)}
+#skip:focus{top:4px}
+header{position:sticky;top:0;z-index:2;background:var(--paper);height:var(--bar);border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 6.5%;gap:.75rem}
+header>span{position:absolute;left:50%;transform:translateX(-50%);font:italic 500 1.45rem var(--serif)}
+header a,.following,nav a,.motifs a{display:flex;align-items:center;min-height:44px;gap:.65rem;font-size:.95rem;text-decoration:none}
+header a:hover,nav a:hover{text-decoration:underline}
+.mobiletoc,.short{display:none}
+body{container-type:inline-size}
+@container(max-width:63rem){header>span{display:none}}
+@container(max-width:23rem){
+  .short{display:inline}
+  .destination{display:none}
+}
+@container(max-width:14rem){
+  header{gap:.2rem}
+  header svg{display:none}
+  .diagram svg{max-height:11rem}
+}
+@container(max-width:32rem){
+  .folio{flex-wrap:wrap}
+}
+main{display:grid;grid-template-columns:25% minmax(0,1fr);gap:8%;width:var(--measure);margin:auto;padding-bottom:5rem}
+nav{position:sticky;top:var(--bar);max-height:calc(100svh - var(--bar));align-self:start;overflow:auto;padding:2rem .4rem 1.25rem}
+nav h2{font-size:2.125rem;margin-bottom:1.15rem}
+nav a{border-bottom:1px solid var(--rule);gap:1rem;font-size:1rem;padding:.35rem 0}
+nav small,.folio span{color:var(--ochre);font-weight:500;white-space:nowrap}
+nav small{font-size:.82rem}
+nav a[aria-current]{text-decoration:underline;color:var(--deep);font-weight:500}
+.pages{min-width:0}
+/* Keep the addressed article visible even when a citation or a motif is the target. */
+@supports selector(article:has(:target)){
+  article{display:none}
+  article:target,article:has(:target),.pages:not(:has(:target)) #t0{display:block}
+}
+article{padding-top:2.25rem}
+.folio{display:flex;align-items:center;gap:1.25rem;color:var(--deep);font-size:.9375rem}
+.folio:after{content:"";flex:1;height:1px;background:var(--rule)}
+h1,h2,dt,.lead,aside,blockquote{font:500 2.375rem/1.08 var(--serif);letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(3.4rem,6vw,6rem);line-height:1;letter-spacing:-.035em;margin:1.7rem 0 1.25rem}
+.lead{font-size:clamp(1.65rem,2.25vw,2.375rem);line-height:1.16;max-width:43ch;letter-spacing:-.015em;text-wrap:pretty;margin-bottom:2rem}
+.plate{background:center 54%/cover no-repeat;aspect-ratio:2.9;margin:2rem 0}
+.dawn{background-position:center 68%}
+.copy{font-size:1.125rem;line-height:1.75;max-width:66ch;text-wrap:pretty}
+.copy h2{margin:2.25rem 0 .875rem}
+.copy>:first-child{margin-top:0}
+p+p,dl+p{margin-top:1rem}
+.sources{font-size:.87em;color:#195361}
+.cite,.citation{color:inherit}
+aside,blockquote{margin-top:2.25rem;padding:1.75rem 2rem;background:var(--deep);color:var(--paper);font-size:2rem;line-height:1.15}
+aside b,blockquote small{display:block;font:500 .95rem/1.45 Geist,Arial,sans-serif;letter-spacing:0;color:var(--foam);margin-bottom:.75rem}
+blockquote small{margin:1rem 0 0}
+.following{width:fit-content;max-width:100%;font-weight:500;border-bottom:1px solid var(--ochre);margin-top:1.75rem;gap:1.5rem}
+dl,ol,.works,.names{list-style:none;padding:0;margin-top:1.6rem;border-top:1px solid var(--rule)}
+dt,.plot b{font-size:1.95rem;color:var(--deep)}
+.pairs dt{margin:1.3rem 0 .45rem}
+.pairs dd,.chronology dd,.chronology dt,.names li,.plot li,.ref{border-bottom:1px solid var(--rule);padding-bottom:1.25rem}
+.chronology{display:grid;grid-template-columns:auto 1fr}
+.chronology dt,.chronology dd{padding-top:1.15rem}
+.chronology dt{color:var(--ochre);padding-right:1.5rem;font-variant-numeric:lining-nums}
+.plot{counter-reset:scene}
+.plot li{counter-increment:scene;padding:1.2rem 0 1.2rem 3.5rem;position:relative}
+.plot li:before{content:counter(scene,decimal-leading-zero);position:absolute;left:0;top:1.45rem;color:var(--ochre);font-size:1rem;font-weight:500}
+.plot b{display:block;font:500 1.95rem/1.1 var(--serif);margin-bottom:.5rem}
+.motifs,.switch{display:flex;flex-wrap:wrap;gap:.25rem 1.2rem;margin-top:1.3rem}
+.motifs a{border-bottom:1px solid var(--ochre);color:var(--deep)}
+.motifs a:hover{text-decoration:underline}
+h2:target,.ref:target{background:#e8dfca;outline:4px solid #e8dfca}
+.names li{padding:.7rem 0;font:500 1.7rem/1.3 var(--serif)}
+.ref{font-size:1.0625rem;line-height:1.8;padding:1rem 0 1rem 1.5em;text-indent:-1.5em;text-wrap:wrap}
+.ref a{color:#195361}
+.ref a:hover{color:var(--ochre)}
+/* The same waterline divides the faceted ice and the two text areas. */
+.ice{margin:0 0 2rem}
+.switch{margin:0;gap:0;border-top:1px solid var(--rule)}
+button{flex:1;border:0;cursor:pointer;background:transparent;min-height:48px;padding:.5rem;font:500 1rem Geist,Arial,sans-serif;color:var(--deep)}
+button:hover{background:#e7e5d9}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:inset 0 -4px var(--gold)}
+button:focus-visible{outline-offset:-5px}
+button[aria-pressed=true]:focus-visible{outline-color:var(--foam)}
+.diagram{position:relative;background:linear-gradient(#c7dcd9 32.55%,#f1f3dc 32.55% 32.95%,#195160 32.95%,var(--ink))}
+.diagram svg{position:absolute;width:45%;height:100%;stroke:none}
+.inference{margin-left:44%;display:grid;grid-template-rows:1fr 2.05fr;font:500 clamp(1.65rem,2.05vw,2.15rem)/1.1 var(--serif);min-height:22rem}
+.inference div{display:grid;align-content:center;padding:1rem 9% 1rem 2%}
+.inference b{font:500 .9rem Geist,Arial,sans-serif;color:var(--deep);margin-bottom:.35rem}
+.inference div+div{color:var(--paper)}
+.inference div+div b{color:var(--foam)}
+figcaption{font-size:.925rem;line-height:1.55;margin-top:.65rem;color:var(--deep)}
+@media(max-width:65rem){
+  :root{--measure:92%}
+  main{grid-template-columns:30% minmax(0,1fr);gap:5%}
+  header{padding:0 4%}
+  nav a{gap:.65rem;font-size:.94rem}
+  .plate{aspect-ratio:2.15}
+}
+@media(max-width:46.25rem){
+  :root{--measure:87%;--bar:3.25rem}
+}
+@container(max-width:46.25rem){
+  main{display:block}
+  header{padding:0 6.5%;justify-content:space-between}
+  header>span{display:none}
+  header a{font-size:.875rem;gap:.4rem;line-height:1.15}
+  .mobiletoc{display:flex;flex:none}
+  nav{position:static;display:none;max-height:none;padding-top:1.5rem}
+  nav:target{display:block}
+  nav:target+.pages{display:none}
+  nav a{font-size:1rem;min-height:49px}
+  article{padding-top:1.3rem}
+  .folio{font-size:.84rem;gap:.8rem}
+  h1{font-size:clamp(2.6rem,13vw,4rem);margin:1.4rem 0 1rem}
+  .lead{font-size:1.625rem;margin-bottom:1.5rem}
+  h2{font-size:2rem}
+  .plate{aspect-ratio:1.8;margin:1.5rem 0}
+  .copy{font-size:1.0625rem;line-height:1.65}
+  aside,blockquote{padding:1.4rem;font-size:1.75rem}
+  .chronology dt{padding-right:1rem}
+  .plot li{padding-left:2.35rem}
+}
+@container(max-width:34rem){
+  .chronology{display:block}
+  .chronology dt{border:0;padding-bottom:0}
+  .chronology dd{padding-top:.55rem}
+  header{padding:0 4%}
+  header a{gap:.3rem}
+  header svg{width:1rem}
+  .diagram{background:var(--ink)}
+  .diagram svg{position:static;display:block;width:100%;height:14rem;padding:0 12%;background:linear-gradient(#c7dcd9 32.55%,#f1f3dc 32.55% 32.95%,#195160 32.95%,var(--ink))}
+  .inference{display:block;margin:0;min-height:0;background:var(--ink);font-size:1.53rem;color:var(--paper)}
+  .inference div{padding:.85rem 1.1rem 1.1rem}
+  .inference div+div{border-top:1px solid #91c2b555}
+  .inference b{color:var(--foam)}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media print{
+  header,nav,.switch,.following,#skip{display:none!important}
+  main,.pages,article{display:block!important;width:auto}
+  article{break-before:page}
+  h1,h2,dt{break-after:avoid}
+  .plate,.diagram,aside,blockquote{print-color-adjust:exact;break-inside:avoid}
+}
