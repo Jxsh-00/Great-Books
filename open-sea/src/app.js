@@ -1,4 +1,5 @@
-import {clamp,timeline,smooth} from './timeline.js'
+import {studies,frameAt} from './studies.js'
+import {clamp,smooth} from './timeline.js'
 const $=s=>document.querySelector(s)
 const shot=$('.shot'),canvas=$('canvas'),menu=$('dialog'),select=$('select')
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -6,6 +7,36 @@ const marks=[...document.querySelectorAll('.local a')]
 const lines=[...$('#lines').content.children]
 const params=new URLSearchParams(location.search)
 const debug=params.has('review'),fixed=debug&&params.has('time')
+const id=Object.hasOwn(studies,params.get('study'))?params.get('study'):'sea'
+const posters={
+  sea:[0,25,50,75,100],harbor:['harbor','harbor','harbor',25,25],
+  return:[25,25,'return','return','return'],light:[25,25,'light','night','night'],
+  dive:[50,50,'dive','dive','dive']
+}
+const seaDescription=$('picture img').alt
+const timeline=(p,aspect)=>frameAt(id,p,aspect)
+if(id!=='sea'){
+  const [number,name,topic,link,caption,labels,description]=studies[id]
+  document.title=name+' · Asset study'
+  document.body.dataset.study=id
+  $('main').setAttribute('aria-label',document.title)
+  $('.brand').setAttribute('aria-label','Great Books, '+name)
+  $('.local').setAttribute('aria-label',name+' viewpoints')
+  $('.chapter span').firstChild.data=number+' '
+  $('.chapter').lastChild.data=name
+  const seg=[...$('.track').children]
+  seg.forEach((el,i)=>el.className=i===Number(number)-1?'now':i<Number(number)-1?'lit':'')
+  $('#title').textContent=name
+  $('dialog p').textContent=['harbor','return'].includes(id)?'Blockout · Imagined Cuban waterfront':'Technical study'
+  $('picture img').alt=description
+  $('.deep').childNodes[1].data=link
+  $('.deep').hash=$('.read').hash='t'+topic
+  labels.split('|').forEach((label,i)=>{
+    marks[i].setAttribute('aria-label',i*25+'% · '+label)
+    menu.querySelectorAll('nav a')[i].childNodes[1].data=label
+    lines[i].innerHTML=caption
+  })
+}
 let lastQuality='auto'
 let width,height,range,progress=0,active=-1,raf=0,stage,loading=false,fault=false
 let visible=true,previous=0,clock=fixed?Number(params.get('time')):1.6,low=false,dirty=true,sound
@@ -28,13 +59,18 @@ function resize(){
 function renderUI(beat){
   const i=beat.index
   const k=smooth(0,.25,progress)
+  if(id==='harbor'||id==='return'){
+    const atSea=beat.shore<.65
+    shot.classList.toggle('offshore',atSea)
+    shot.style.setProperty('--coast',isStill()?1:smooth(0,.19,Math.abs(beat.shore-.65)))
+  }
   shot.style.setProperty('--top',(66-18*k)+'%')
   shot.style.setProperty('--left',(7+2*k)+'%')
   shot.style.setProperty('--size',(4.4+1.15*k)+'vw')
   shot.style.setProperty('--p',100*progress+'%')
-  $('h1').style.opacity=isStill()?1:beat.fade
+  $('h1').style.opacity=isStill()||id!=='sea'?1:beat.fade
   for(const a of document.querySelectorAll('.read,.readlink')){
-    a.href='reader.html?from='+progress.toFixed(6)+'&quality='+select.value+a.hash
+    a.href='reader.html?from='+progress.toFixed(6)+'&quality='+select.value+(id==='sea'?'':'&study='+id)+a.hash
   }
   // An arrow always goes to the next marker in its own direction, even
   // between markers, where the nearest caption may already have changed.
@@ -50,8 +86,10 @@ function renderUI(beat){
   $('h1').innerHTML=lines[i].innerHTML
   marks.forEach((a,j)=>j===i?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))
   if(!stage||isStill()){
-    $('source').srcset='stills/phone-'+i*25+'.webp'
-    $('picture img').src='stills/wide-'+i*25+'.webp'
+    const key=posters[id][i]
+    $('picture img').alt=typeof key==='number'?seaDescription:studies[id][6]
+    $('source').srcset='stills/phone-'+key+'.webp'
+    $('picture img').src='stills/wide-'+key+'.webp'
   }
 }
 function syncStillControl(){
@@ -111,7 +149,9 @@ async function configure(){
     if(!stage){
       loading=true
       const {createStage}=await import('./stage.js')
-      if(!isStill())stage=createStage(canvas,fail)
+      const pack=id==='dive'?await import('./dive.js'):
+        ['harbor','return'].includes(id)?await import('./harbor.js'):null
+      if(!isStill())stage=createStage(canvas,fail,pack)
     }
     stage?.resize(width,height,low)
     dirty=true;request()

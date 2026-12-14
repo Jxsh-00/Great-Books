@@ -48,22 +48,31 @@ function grid(lean){
   return g
 }
 const common=`
-uniform float clock,day,haze;
+uniform float clock,day,haze,dusk,night,shore,veil;
 uniform vec3 sun;
 uniform sampler2D grain;
 varying vec3 world;
 const mat2 spin=mat2(.80,-.60,.60,.80);
-vec3 horizon(){return mix(vec3(.94,.785,.602),vec3(.64,.77,.80),day);}
+vec3 horizon(){return mix(mix(mix(vec3(.94,.785,.602),vec3(.64,.77,.80),day),vec3(1.,.49,.25),dusk),vec3(.22,.34,.45),night);}
 float field(vec2 p){return texture2D(grain,p).b;}
 vec3 skyColor(vec3 d){
   float h=max(.0,d.y);
   float light=max(dot(d,sun),0.);
   vec3 tint=mix(vec3(.20,.354,.434),vec3(.105,.276,.426),day);
+  tint=mix(mix(tint,vec3(.14,.17,.265),dusk),vec3(.013,.046,.096),night);
   vec3 col=mix(horizon(),tint,1.-exp(-h*(3.6-haze)));
   vec2 p=d.xz/(.25+h)*vec2(.15,.22)+vec2(clock*.00052,0.);
   float cloud=field(p)*.62+field(spin*p*3.1)*.28+field(p*8.)*.10;
   col=mix(col,mix(vec3(.29,.35,.39),vec3(1.,.936,.82),light),smoothstep(.37,.79,cloud)*smoothstep(.0,.06,h)*.92);
-  return col+vec3(1.,.76,.47)*(.23*pow(light,9.)+1.4*pow(light,1000.));
+  vec3 glow=mix(vec3(1.,.76,.47),vec3(.49,.75,1.),night);
+  if(dusk>0.){
+    col=mix(col,mix(vec3(.24,.17,.23),vec3(.043,.082,.14),night),smoothstep(.39,.62,cloud)*dusk*.72);
+    col*=1.-night*.56;
+    float star=texture2D(grain,d.xy*.91).a;
+    col+=night*smoothstep(.91,.993,star)*smoothstep(.09,.32,h);
+    col+=glow*(1.-smoothstep(.014,.016,length(d-sun)))*dusk*2.;
+  }
+  return col+glow*(.23*pow(light,9.)+(.78+shore*.74)*pow(light,1600.))*(1.-.65*night);
 }
 `
 const waveCode=waves.map(({kx,kz,a,omega,phase})=>{
@@ -91,10 +100,10 @@ uniform mat4 hullInverse;
 uniform vec3 port,starboard;
 float bladeWash(vec3 blade,float noiseValue){
   vec2 d=world.xz-blade.xy;
-  d.y*=.82;
+  d.y*=.67;d.x+=.093*noiseValue;
   float r=length(d);
   float rim=exp(-17.*abs(r-.31+.13*noiseValue));
-  return blade.z*(.6*rim+.6*exp(-3.8*r));
+  return blade.z*(.79*rim+.95*exp(-3.8*r));
 }
 uniform float detail;
 uniform float speed;
@@ -135,7 +144,11 @@ void main(){
   float wake=strip*smoothstep(-1.8,.8,z)*exp(-trail*.14);
   float turbulence=exp(-abs(world.x)*1.55)*smoothstep(1.94,2.6,z)*exp(-trail*.25);
   float eddies=bladeWash(port,crest.b-.5)+bladeWash(starboard,crest.b-.5);
-  float churn=wake*(.48+.59*band.b)+.28*turbulence+eddies;
+  float streak=field(vec2(abs(world.x)*.64,trail*.13-t*.083)+crest.rg*.091);
+  float broken=smoothstep(.17,.73,streak+.24*(band.g-.5));
+  float churn=wake*(.3+broken)*(.39+.85*band.b)+(.16+.34*broken)*turbulence+eddies;
+  float wash=exp(-5.*abs(abs(world.x)-2.38+.29*(band.b-.5)));
+  churn+=wash*smoothstep(1.,2.,z)*exp(-trail*.44)*broken*(.25+.18*sin(2.8*z-1.54*t));
   g+=eddies*(crest.rg-.5)*.64;
   g+=vec2(sign(world.x)*cos(17.*edge+t),crest.g-.5)*.102*churn;
   vec3 N=normalize(vec3(-g.x,1.,-g.y));
@@ -150,11 +163,16 @@ void main(){
   float breeze=field(p*.014+vec2(.03,.02)*band.rg);
   sunCos*=1.-.003*(1.-breeze);
   vec3 gold=mix(vec3(1.,.67,.33),vec3(1.,.81,.55),day);
+  gold=mix(mix(gold,vec3(1.,.49,.23),dusk),vec3(.48,.74,1.),night);
   vec3 reflected=mix(horizon(),vec3(.27,.45,.54),smoothstep(-.06,.85,R.y));
   // Rough water breaks the reflected silhouette into vertical streaks.
   vec2 towardHull=local.xz+R.xz*(.43/max(.12,R.y));
   float silhouette=1.-smoothstep(.6,1.05,length(towardHull*vec2(1.18,.44)));
-  reflected=mix(reflected,vec3(.093,.073,.054),silhouette*.78);
+  reflected=mix(reflected,mix(vec3(.065,.038,.026),vec3(.044,.16,.155),step(.5,crest.g)),silhouette*.89);
+  if(shore>0.){
+    float land=1.-smoothstep(-5.,-1.,world.x+R.x*2.4/max(R.y,.13)+band.r);
+    reflected=mix(reflected,mix(vec3(.135,.145,.14),vec3(.47,.29,.19),crest.b),shore*land*.83);
+  }
   reflected+=.20*(band.b-.5)+gold*.54*pow(sunCos,6.);
   vec3 col=mix(scatter,reflected,min(.91,.016+fresnel*.67));
   col+=vec3(.032,.064,.061)*(band.b-.42)+.063*(crest.b-.5);
@@ -166,6 +184,7 @@ void main(){
   float contactFoam=exp(-max(.0,ao)*10.)*smoothstep(.22,.67,crest.b)*.19;
   churn+=contactFoam;
   col*=1.-.70*shade;
+  col*=1.-.33*silhouette;
   vec2 shadowP=world.xz+sun.xz*.53;
   col*=1.-.31*exp(-dot(shadowP*vec2(1.1,.47),shadowP*vec2(1.1,.47)));
   float speck=texture2D(grain,p*.165+band.rg*.037,-.56).a;
@@ -176,14 +195,16 @@ void main(){
   col+=gold*pow(sunCos,18.)*smoothstep(.3,.8,breeze)*.15;
   col=mix(col,vec3(.73,.835,.805),min(.88,churn*(.095+1.18*bubbles)));
   col=mix(col,horizon(),1.-exp(-pow(dist*(.00035+.0028*haze),1.4)));
-  gl_FragColor=vec4(col,1.);
+  col*=mix(vec3(1.),vec3(.8,.65,.63),dusk);
+  col*=mix(vec3(1.),vec3(.43,.56,.78),night);
+  gl_FragColor=vec4(mix(col,vec3(.03,.2,.25),veil),1.);
 }`
 export function ocean(noise){
-  const uniforms={port:{value:null},starboard:{value:null},grain:{value:noise},clock:{value:0},day:{value:0},sun:{value:new T.Vector3()},haze:{value:0},detail:{value:1},speed:{value:speed},hullInverse:{value:new T.Matrix4()}}
+  const uniforms={dusk:{value:0},night:{value:0},shore:{value:0},veil:{value:0},port:{value:null},starboard:{value:null},grain:{value:noise},clock:{value:0},day:{value:0},sun:{value:new T.Vector3()},haze:{value:0},detail:{value:1},speed:{value:speed},hullInverse:{value:new T.Matrix4()}}
   const surface=new T.Mesh(grid(false),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide}))
   const sky=new T.Mesh(new T.SphereGeometry(2850,40,22),new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:common+'void main(){world=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:common+'void main(){gl_FragColor=vec4(skyColor(normalize(world)),1.);}'}))
+    fragmentShader:common+'void main(){gl_FragColor=vec4(mix(skyColor(normalize(world)),vec3(.03,.2,.25),veil),1.);}'}))
   sky.renderOrder=-1
   function lean(value){
     if(value===(uniforms.detail.value===0))return

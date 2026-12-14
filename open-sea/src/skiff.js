@@ -19,18 +19,20 @@ function finish(kind){
     const x=i/W,y=j/H,warp=noise(x,y,5,4)
     const s=y+.067*warp+.012*sin(TAU*x*2)
     const streak=noise(x,s,8,86),dirt=noise(x,y,26,7)*.4+noise(x,y,54,17)*.3+noise(x,s,118,37)*.2+.1*rnd()
-    const light=.42+.45*warp+.45*streak+.52*(dirt-.45)+.28*(rnd()-.5)
-    let color=kind==='paint' && dirt+.22*streak>.54?[37,110,110]:[136,94,61]
+    const knot=Math.sin(75*Math.hypot((x-.62)*3,y-.38)+6*warp)
+    const crack=noise(x,s,7,49)
+    const light=.39+.39*warp+.53*streak+.76*(dirt-.45)+.36*(rnd()-.5)+.069*knot
+    let color=kind==='paint' && dirt+.19*streak>.518?[56,146,135]:[133,89,57]
     if(kind==='straw')color=[181,131,74].map(c=>c*(.88+.14*cos(TAU*y*50)+.1*sin(TAU*x*196)))
-    if(kind==='linen')color=[210,192,162].map(c=>c*(.91+.14*dirt+.045*sin(TAU*x*178)))
-    const value=kind==='linen'?.76+.23*light:light*(streak<.13?.44:1)
+    if(kind==='linen')color=[213,197,172].map(c=>c*(.91+.14*dirt+.095*sin(TAU*x*178)+.08*sin(TAU*y*62)+.16*(rnd()-.5)))
+    const value=kind==='linen'?.55+.46*light:light*(streak<.155||crack<.126?.39:1)
     const k=(j*W+i)*4
     for(let b=0;b<3;b++)data[k+b]=Math.min(255,color[b]*value)
     data[k+3]=255
   }
   const m=new T.DataTexture(data,W,H)
   m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;m.generateMipmaps=true;m.minFilter=T.LinearMipmapLinearFilter;m.magFilter=T.LinearFilter;m.anisotropy=4;m.needsUpdate=true
-  return new T.MeshStandardMaterial({map:m,bumpMap:m,bumpScale:kind==='linen'?.004:.009,roughness:.91,side:T.DoubleSide})
+  return new T.MeshStandardMaterial({map:m,bumpMap:m,bumpScale:kind==='linen'?.0055:.012,roughness:.91,side:T.DoubleSide})
 }
 export function makeSkiff(){
   const boat=new T.Group(),batches=new Map(),rig=rower(boat)
@@ -38,7 +40,7 @@ export function makeSkiff(){
   const matte=color=>new T.MeshStandardMaterial({color,roughness:.91,side:T.DoubleSide})
   const wood=finish('wood'),paint=finish('paint'),straw=finish('straw'),linen=finish('linen')
   const dark=matte(0x39261b),metal=matte(0x382e24),rope=matte(0x946637)
-  const skin=matte(0x9c5c37),hair=matte(0x736953),pants=matte(0x514635)
+  const skin=matte(0x9c5c37),hair=matte(0x928775),pants=matte(0x514635)
   // Bake fixed pieces together by finish. Keep the number of draw calls
   // independent of the number of planks, stitches and fittings.
   function add(geometry,mat,at=[0,0,0],rotation,scale){
@@ -79,13 +81,13 @@ export function makeSkiff(){
     add(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(a=>v(...a))),n,r,7,false),m)
   }
   const beam=u=>.79*(1-pow(1-u,3.1))*(1-.26*pow(u,3.9))
-  const rim=u=>.47+.26*pow(1-u,5)+0.096*pow(u,5)
-  const side=(u,h,sign,pad=0)=>[sign*(beam(u)*(.18+.82*pow(h,.47))+pad),
+  const rim=u=>.47+.26*pow(1-u,5)+.044*pow(u,5)
+  const side=(u,h,sign,pad=0)=>[sign*(beam(u)*(.18+.82*pow(h,.57))+pad),
     -.30+(rim(u)+.30)*h+.21*pow(1-u,5)*(1-h),-2.54+4.82*u]
   for(const s of [-1,1]){
     patch(46,13,(u,h)=>side(u,h,s,-.014),dark)
     for(let k=0;k<7;k++){
-      patch(56,4,(u,h)=>side(u,(k+h*.979)/7,s,.009*(1-h)),k===4?paint:wood,(u,h)=>[u*2.23+.33*k,h])
+      patch(56,4,(u,h)=>side(u,(k+h*.979)/7,s,.009*(1-h)),k===5?paint:wood,(u,h)=>[u*2.23+.33*k,h])
       patch(44,1,(u,h)=>side(u,(k+h*.93)/7,s,-.034),wood,(u,h)=>[u*2.1+.2*k,h])
     }
     for(let j=1;j<12;j++){
@@ -99,17 +101,22 @@ export function makeSkiff(){
   }
   // Cambered transom and rub rail.
   for(let k=0;k<7;k++){
-    const end=(u,h)=>{const [x,y]=side(1,(k+h*.985)/7,1);return [x*(u*2-1),y,2.28+.021*sin(Math.PI*u)]}
-    patch(16,5,end,k===4?paint:wood,(u,h)=>[u+k*.29,h])
+    const end=(u,h)=>{const [x,y]=side(1,(k+h*.975)/7,1)
+      return [x*(u*2-1),y+.0025*sin(21*u+k)+.01*sin(Math.PI*u),2.28+.021*sin(Math.PI*u)+.002*sin(10*u+3*k)]}
+    patch(16,5,end,k===5?paint:wood,(u,h)=>[u+k*.29,h])
     for(const u of [.06,.16,.84,.94])oval(end(u,.5),[.011,.011,.009],metal)
   }
-  rod([-.615,.565,2.28],[.615,.565,2.28],.042,wood)
+  bend([[-.6,.514,2.28],[-.39,.525,2.3],[0,.529,2.31],[.4,.524,2.30],[.6,.514,2.28]],.045,wood)
+  for(let i=0;i<24;i++){
+    const x=.51*sin(i*4.3),y=.50+.025*sin(i*5.47)
+    rod([x,y,2.349-.082*x*x],[x+.012+.03*sin(i)**2,y+.003,2.349-.082*x*x],.0028,rope,.0007,4)
+  }
   for(const s of [-1,1]){
     box([s*.467,.355,2.247],[.053,.41,.064],wood)
-    box([s*.46,.477,2.316],[.052,.17,.024],metal)
-    for(const y of [.425,.52])oval([s*.46,y,2.334],[.013,.013,.009],rope)
+    box([s*.46,.42,2.316],[.044,.175,.024],metal)
+    for(const y of [.379,.47])oval([s*.46,y,2.334],[.013,.013,.009],rope)
   }
-  box([0,.305,2.314],[.06,.55,.035],dark)
+  box([0,.287,2.309],[.022,.495,.018],dark)
   rod([0,-.06,-2.48],[0,.78,-2.54],.055,wood)
   for(let i=-3;i<=3;i++)box([i*.134,.048,.37],[.127,.047,3.54-.095*abs(i)],wood)
   for(const z of [-1.32,.18,1.14,1.9]){
@@ -123,19 +130,46 @@ export function makeSkiff(){
   }
   bend([[.3,.16,.75],[.41,.10,.87],[.5,.1,1.46],[.51,.25,1.81],[.54,.56,2.06],[.61,.51,2.10],[.62,.27,2.12]],.013,rope)
 
+  // Line basket and cork floats behind the thwart, clear of the stroke.
+  const loop=(x,y,z,r,m)=>{
+    add(new T.TorusGeometry(r,.009,5,30),m,[x,y,z],new T.Quaternion().setFromAxisAngle(v(1,0,0),Math.PI/2))
+  }
+  for(let i=0;i<15;i++)loop(-.305,.09+i*.016,1.62,.125+i*.003,i%4===0?wood:rope)
+  for(let j=0;j<13;j++){
+    const a=j*TAU/13
+    rod([-.305+.13*sin(a),.08,1.62+.13*cos(a)],[-.305+.17*sin(a),.326,1.62+.17*cos(a)],.008,wood)
+  }
+  for(let i=0;i<7;i++)loop(.283,.349+.015*i,1.912,.11+.016*sin(i*2),rope)
+  bend([[.36,.438,1.97],[.44,.48,2.04],[.51,.55,2.06],[.63,.58,2.02],[.68,.47,2.03],[.62,.27,2.02]],.015,rope,24)
+  for(const x of [-.31,-.19,-.07]){
+    rod([x,.393,1.83],[x,.393,2.015],.05,straw)
+    rod([x,.393,1.91],[x,.393,1.96],.052,paint)
+  }
+
   // Rear study of a seated oarsman. Shaped rings on the jacket give the
   // shoulders, waist and bent back distinct silhouettes and fabric folds.
   part=rig.torso
   const rings=[[.352,.255,.198,1.13],[.48,.25,.205,1.14],[.58,.224,.189,1.118],
-    [.68,.21,.17,1.10],[.78,.219,.17,1.055],[.91,.249,.19,1.0],[1.02,.275,.158,.956],[1.07,.247,.139,.933],[1.132,.119,.104,.914]]
+    [.68,.216,.17,1.10],[.78,.224,.193,1.06],[.91,.257,.212,1.015],[1.02,.28,.192,.969],[1.07,.247,.163,.927],[1.132,.117,.118,.897]]
   const body=(u,w)=>{
     const a=u*TAU,k=w*(rings.length-1),i=Math.min(Math.floor(k),rings.length-2)
     const [y,rx,rz,z]=rings[i].map((q,j)=>q+(rings[i+1][j]-q)*(k-i))
     const fold=.014*sin(29*w+sin(a*2)*2.1+sin(a*5))*(1-w)+.006*cos(56*w+a*2+3*sin(3*a))+.004*sin(12*a+4*w)+.002*sin(29*a+sin(7*w)*4+w*6)
-    return [(rx+fold)*sin(a),y+.011*sin(3*a+w*6),z+(rz+fold)*cos(a)]
+    const pleat=.008*sin(15*a+1.3*sin(8*w))*sin(w*Math.PI)+.006*sin(49*w+4*cos(a))
+    return [(rx+fold+pleat)*sin(a),y+.012*sin(3*a+w*6),z+(rz+fold+pleat)*cos(a)]
   }
   patch(100,88,body,linen,(u,h)=>[u*2,h*3])
   for(const w of [.048,.771,.964])bend(Array.from({length:45},(_,j)=>body(j/44,w)),.0028,linen,72)
+  for(const s of [-1,1]){
+    bend(Array.from({length:23},(_,j)=>body(.5+.5*s-s*.127,j*.031+.12)),.0031,linen,28)
+  }
+  // A repaired panel follows the folds on the back.
+  const seam=(u,w)=>{
+    const p=body(.878+u*.092,.22+w*.27+.035*u)
+    return [p[0]-.004,p[1],p[2]+.006]
+  }
+  patch(15,23,seam,linen)
+  for(let j=0;j<12;j++)rod(seam(j/12,1),seam((j+.54)/12,1),.0018,rope,.0015,4)
   oval([0,.45,1.12],[.213,.112,.14],pants)
   oval([0,1.146,.924],[.086,.126,.083],skin)
   oval([0,1.247,.897],[.109,.136,.119],hair)
@@ -143,7 +177,7 @@ export function makeSkiff(){
   oval([0,1.111,.924],[.139,.061,.113],linen)
   for(let j=0;j<42;j++){
     const a=(j/41-.5)*3.5
-    rod([.103*sin(a),1.234,.9+.108*cos(a)],[.106*sin(a+.06*sin(j)),1.171+.024*sin(4*j)+.014*sin(j),.92+.099*cos(a)],.008,hair,.001,5)
+    rod([(.104+.008*sin(j))*sin(a),1.26,.907+.114*cos(a)],[.108*sin(a+.071*sin(j)),1.154+.024*sin(4*j)+.013*sin(j),.92+(.101+.017*cos(j))*cos(a)],.008,hair,.001,5)
   }
   for(const s of [-1,1]){
     oval([s*.104,1.218,.902],[.024,.036,.02],skin)
@@ -154,25 +188,32 @@ export function makeSkiff(){
     const {upper,lower,palm,lever,blade}=rig.sides.find(side=>side.sign===s)
     // Rolled linen sleeves taper from the shoulder cap to the elbow.
     part=upper
-    oval([0,0,0],[.117,.112,.114],linen)
+    oval([0,0,0],[.103,.095,.103],linen)
     patch(48,27,(u,h)=>{
       const a=TAU*u
-      const radius=.116-.041*h+.006*sin(19*h+1.9*sin(3*a))+.003*sin(8*a+h*3)
+      const radius=.103-.03*h+.009*sin(19*h+1.9*sin(3*a))+.006*sin(8*a+h*3)+.003*sin(38*h+3*cos(2*a))
       return [cos(a)*radius,-upperLength*h,sin(a)*radius]
     },linen)
     for(let i=0;i<3;i++)oval([0,-upperLength+.014+i*.021,0],[.086+.004*i,.042,.086+.004*i],linen)
     part=lower
     oval([0,0,0],[.07,.073,.07],skin)
-    rod([0,0,0],[0,-lowerLength,0],.065,skin,.036,20)
+    patch(24,13,(u,h)=>{
+      const a=TAU*u,r=.055-.02*h+.012*sin(Math.PI*Math.sqrt(h))+.002*cos(3*a)
+      return [r*cos(a),-lowerLength*h,.89*r*sin(a)]
+    },skin)
     part=palm
     oval([0,.017,0],[.061,.049,.051],skin)
-    for(let i=0;i<4;i++)oval([s*(.023*i-.035),-.007,.032],[.013,.032,.017],skin)
+    for(let i=0;i<4;i++){
+      const x=s*(.022*i-.034)
+      bend([[x,.041,.017],[x,.017,.039],[x,-.013,.039],[x,-.032,.014],[x,-.029,-.012]],.0125,skin,8)
+    }
     oval([s*.038,.004,-.032],[.025,.021,.035],skin)
     part=boat
     rod([s*.736,.425,.83],[s*.726,.52,.83],.022,metal)
     part=lever
     rod([-s*.47,0,0],[s*1.61,0,0],.027,wood,.042,20)
     rod([-s*.091,0,0],[s*.109,0,0],.042,dark)
+    for(let i=0;i<8;i++)rod([s*(.131+.014*i),0,0],[s*(.143+.014*i),0,0],.036,rope)
     for(let i=0;i<4;i++){
       const ring=new T.TorusGeometry(.045,.007,7,22)
       add(ring,rope,[(i-1.5)*.014,0,0],new T.Quaternion().setFromAxisAngle(v(0,1,0),Math.PI/2))
@@ -190,12 +231,12 @@ export function makeSkiff(){
     paddle(0,.77,wood);paddle(.77,.92,paint);paddle(.92,1,wood)
     part=rig.torso
   }
-  const brim=(a,r)=>[.99*r*cos(a),1.31+.018*cos(a)+.020*sin(a)*sin(a)+.009*sin(4*a)+.026*sin(a)+.014*sin(a),.894+r*sin(a)]
-  patch(96,8,(u,h)=>brim(TAU*u,.091+.166*h),straw,(u,h)=>[u*3,h])
-  bend(Array.from({length:71},(_,k)=>brim(TAU*k/70,.257)),.004,straw,96)
+  const brim=(a,r)=>[.99*r*cos(a),1.31+.033*cos(a)+.013*sin(a)*sin(a)+.011*sin(4*a)+.042*sin(a)+.007*sin(7*a),.894+r*sin(a)]
+  patch(96,8,(u,h)=>brim(TAU*u,.091+.188*h),straw,(u,h)=>[u*3,h])
+  bend(Array.from({length:71},(_,k)=>brim(TAU*k/70,.279)),.004,straw,96)
   for(let j=0;j<116;j++){
     const a=j*2.4
-    rod(brim(a,.252),brim(a+.022,.26+.014*sin(j)*sin(j)),.0016,straw,.0005,4)
+    rod(brim(a,.275),brim(a+.022,.28+.019*sin(j)*sin(j)),.0016,straw,.0005,4)
   }
   patch(76,18,(u,h)=>{
     const a=u*TAU,r=.125-.018*h+.006*cos(3*a)+.003*sin(12*h+a)
@@ -216,7 +257,7 @@ export function makeSkiff(){
         const upper=T.MathUtils.smoothstep(y,.59,1.27)
         const neck=T.MathUtils.smoothstep(y,1.08,1.31)
         pos.setXYZ(i,x*(1+.14*upper)-.06*neck,
-          y-.07*upper-.064*neck+x*.087*upper+neck*(z-.93)*.14,
+          y-.07*upper-.085*neck+x*.087*upper+neck*(z-.93)*.14,
           z-.088*upper-.10*neck+.049*upper*sin((y-.68)*8.1))
       }
       g.computeVertexNormals()

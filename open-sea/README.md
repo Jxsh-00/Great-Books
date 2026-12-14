@@ -1,4 +1,10 @@
-# Phase 3B · Open sea
+# Phase 4 · Open sea and asset studies
+
+[Production notes](PRODUCTION.md) · [Inventory](ASSETS.md) · [Phase 4 review](../../phase-4-review/index.html)
+
+Chapter 05 is the working prototype. Choose **Chapters → Asset studies** to open a bounded route. Each route samples its own transition on the same renderer implementation. Switching study links navigates to another document. No ten-chapter playback is wired. See the current notes for revisions to the stern camera, stills, timings and resource counts.
+
+### Approved Phase 3B checkpoint · a17e491
 
 [Live preview](http://127.0.0.1:8744/) · [Reader](http://127.0.0.1:8744/reader.html#t4) · [Local review gallery](../../phase-3b-review/rowing/index.html)
 
@@ -18,7 +24,7 @@ Visit http://127.0.0.1:8744/ while the server runs. Stop a foreground server wit
 
 Scroll normally, use Home, End or Page Down, or jump with percentages and the Chapters menu. Stills switches to the five local WebP renders. Chapters also contains Automatic, High and Lean settings. The reduced-motion preference takes priority. Sound is opt-in synthesized surf. The guide's Open sea link returns to the originating fraction. The chapter menu lists the five available compositions. The ten-part rail preserves the approved journey context.
 
-## Implementation
+## Phase 3B implementation record
 
 - **src/app.js** is the only animation scheduler. A sticky viewport occupies four viewport heights of native travel. Each frame reads the scroll fraction directly. Ambient time continues separately and uses a bounded step after stalls. The chapter dialog, offscreen state and background tabs suspend rendering. Scene resources are disposed on page exit. Static mode stops drawing and keeps the stage available for fast return.
 - **src/timeline.js** interpolates distance, elevation, azimuth, subject coordinates, aim height, aim depth and field of view with slope-limited cubics. Each field interpolates between dedicated wide and portrait tracks. Near-square windows shift the stern slightly right and widen the lens framing for the first part of the shot to preserve the left caption. The camera uses an off-axis projection. Warm raking light shifts toward a higher, cooler sky as the camera climbs. The same sun direction drives water, sky and boat shadows. A short opacity transition changes the thought around each midpoint. The book link stays available.
@@ -41,7 +47,7 @@ Scroll normally, use Home, End or Page Down, or jump with percentages and the Ch
 
 Three.js 0.180.0 is the only npm dependency, pinned in package-lock.json, MIT license in node_modules/three/LICENSE. The browser imports its two minified local ES modules. Cormorant Garamond and Geist were copied from the approved study together with their SIL Open Font Licenses. The editorial text, controls, SVG details and palette derive from Phase 3A. The procedural scene, noise, skiff and Web Audio synthesis were authored for this prototype. No third-party 3D model or Liberty media was used. The ten fallback stills are direct WebP exports from this scene at simulation time 1.6 s. Only the initial orientation's first poster is requested on normal entry. The gallery compares the approved AI-generated studies with actual browser renders. The WebM is a browser test recording.
 
-## Test record
+## Phase 3B test record
 
 Use `/?review&time=1.6&at=0.5` for a deterministic visual check. Change at to any fraction in [0,1]. Omit time for animation. In review mode window.seaReview.state exposes pose and draw statistics. Its reset() and samples expose recent animation-frame intervals in milliseconds. To refresh a poster, call window.seaReview.still() in fixed-time mode at the required viewport and save its WebP data URL. Reference export viewports were 1440 × 900 and 468 × 1013.
 
@@ -62,6 +68,6 @@ Each cold load had 16 requests, including headers, gzip, fonts and first poster.
 - In the initial pass, wheel, keyboard, touch emulation, jump links, static mode, sound toggle, orientation and a guide detour through References were tested. The 75% return and resize preserved progress. Eight repeat samples during a reverse sweep reproduced the same camera and light values. The guide and References remained accessible with JS disabled, WebGL2 blocked, a failed Three import, shader error, model construction exception, reduced motion switched at runtime, forced context loss and delayed module delivery.
 - Inspect [desktop](../../phase-3b-review/rowing/desktop-comparison.jpg), [portrait](../../phase-3b-review/rowing/mobile-comparison.jpg), [additional sizes](../../phase-3b-review/rowing/other-sizes.jpg) and [recording](../../phase-3b-review/rowing/open-sea-scroll.webm).
 
-## Remaining differences and recommendations
+## Phase 3B review notes
 
 The progression and negative space follow the studies. The rendered stern is taller, the figure more upright and the portrait crop wider at the opening. The midpoint has a cooler, simpler sky. High views reveal a more regular wake and less photographic surface variation than the concepts. The oarsman is articulated but still stylized. Refine posture, fabric and finger detail, and compare blade entry and recovery with reference footage. The stroke is a visual interpretation, not a historical reconstruction. Refine the timing of wake breakup and the hull reflection, which is a shader approximation. The first prototype review gallery remains available one directory above the new rowing study. Verify the close-up through a long motion cycle and test sustained performance on an agreed mid-range phone, Safari, a projector and lower-end integrated graphics. Trackpad behavior relies on native scrolling and was not tested with a physical trackpad. The classroom presentation and assigned edition are still pending. No other cinematic production is authorized.

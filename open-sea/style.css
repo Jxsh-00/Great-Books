@@ -346,6 +346,22 @@ header button{font-size:13px}
 @media(max-aspect-ratio:1/1) and (max-height:700px){
   .shot:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 71%,#041524b8 83%,#04152477)}
 }
+.pagesheet .ref{display:block;padding:13px 0;overflow-wrap:anywhere}
+.studies{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:14px;border-top:1px solid #91c2b533;padding-top:10px}
+.studies p{width:100%}
+.studies a{min-height:44px;display:inline-flex;align-items:center;font-size:14px}
+@media(min-aspect-ratio:1001/1000){
+  [data-study] .shot .thought:focus-within{opacity:1}
+  [data-study] .shot .thought{opacity:var(--coast,1);top:39%;left:7%}
+  [data-study] .thought h1{font-size:min(5.15vw,8.5svh)}
+  [data-study] .shot.offshore.offshore .thought{left:6%;top:35%}
+  .voyage [data-study] .shot.offshore.offshore:before{background:linear-gradient(#041524ed,transparent 24%,transparent 70%,#031421fa),linear-gradient(90deg,#031420df,transparent 64%)}
+  [data-study=dive] .shot .thought{top:15%;transform:none}
+  [data-study=dive] .shot:before{background:linear-gradient(#041524fa,#04152466 13%,transparent 26%,transparent 67%,#031421fa),radial-gradient(ellipse at 12% 18%,#041724ee,transparent 52%)}
+  [data-study=harbor] .shot .thought,[data-study=return] .shot .thought{left:58%;top:41%}
+  :is([data-study=harbor],[data-study=return]) .shot:before{background:linear-gradient(#041524fa,#0415248a 13%,transparent 30%,transparent 64%,#03111efa),linear-gradient(270deg,#031420df,#031420ba 36%,transparent 65%)}
+}
+@media(max-width:740px){[data-study] .chapter{font-size:16px}}
 @media(scripting:none){
 .voyage main{height:100svh}
 .pins,.voyage button,.local,.arrows{display:none}

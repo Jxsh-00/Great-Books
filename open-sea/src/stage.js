@@ -3,7 +3,7 @@ import {makeSkiff} from './skiff.js'
 import {noiseField,ocean} from './ocean.js'
 import {follow} from './waves.js'
 
-export function createStage(canvas,fail) {
+export function createStage(canvas,fail,pack) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'})
   if(!gl)throw Error('WebGL 2 unavailable')
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:false,antialias:true})
@@ -18,6 +18,9 @@ export function createStage(canvas,fail) {
   const sun=new T.DirectionalLight(0xffdeb0,3.6),hemi=new T.HemisphereLight(0xc8ddea,0x517078,1.13)
   const noise=noiseField(),sea=ocean(noise),{boat,rig}=makeSkiff()
   const u=sea.uniforms
+  const extra=pack?.install(scene,u,camera)
+  const bronze=new T.Color(0xff9a55),moon=new T.Color(0xa2d4ff)
+  const blue=new T.Color(0x466e95),sky=new T.Color(0xc8ddea)
   u.port.value=rig.sides[0].contact
   u.starboard.value=rig.sides[1].contact
   sun.position.set(5,4,-10)
@@ -61,6 +64,16 @@ export function createStage(canvas,fail) {
     sun.color.copy(warm).lerp(pale,noon);sun.intensity=4.2-noon*.62
     fill.intensity=1.36-noon*.57
     hemi.intensity=1.12+noon*.36
+    const {dusk,night,shore,depth,veil}=shot
+    u.dusk.value=dusk;u.night.value=night;u.shore.value=shore;u.veil.value=veil
+    sun.color.lerp(bronze,dusk).lerp(moon,night)
+    sun.intensity*=1-.53*night
+    fill.color.copy(warm).lerp(blue,night)
+    fill.intensity*=1-.49*dusk
+    hemi.color.copy(sky).lerp(blue,night)
+    hemi.intensity*=1-.34*dusk
+    boat.visible=sea.surface.visible=sea.sky.visible=!depth
+    extra?.(shot,time,lean)
     renderer.render(scene,camera)
     if(broken)fail('Shader unavailable')
   }
