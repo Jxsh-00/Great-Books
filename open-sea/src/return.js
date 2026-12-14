@@ -1,5 +1,5 @@
-const q=new URLSearchParams(location.search)
 import {chapters} from './journey.js'
+const q=new URLSearchParams(location.search)
 const chapter=chapters.find(c=>c.id===q.get('chapter'))
 const p=Number(q.get('from'))
 const quality=q.get('quality')

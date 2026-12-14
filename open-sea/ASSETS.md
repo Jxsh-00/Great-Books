@@ -1,4 +1,21 @@
-# Production inventory · Phase 4
+# Production inventory · Phase 5A
+
+[Runtime and measurements](PRODUCTION.md) · [Approved baseline](../../phase-3a/DESIGN.md)
+
+The Phase 4 inventory below remains the source ledger for shared assets. These changes supersede its unbuilt list. All additions are original AI-assisted project code or stills exported from that code. The classroom PDF is a teaching source only. No external models, copyrighted illustrations, purchased assets or Liberty media are bundled.
+
+| Addition and reuse | State and cost | Portrait and static fallback |
+|---|---|---|
+| Dawn and final horizon · 01, 10 | Shared atmosphere and ocean. Fixed ending composition. No new live texture. | Separate portrait framing, dawn and horizon WebPs |
+| Waterfront, floats, line and coil · 02–04, 09 | Revised roofs, shutters, awnings, moorings, gear framing and lights. Harbor loads adjacent to opening. Artistic reconstruction. | Harbor, gear and leave posters |
+| Marlin and line · 06–08 | Shared parametric body used swimming and alongside. Dive module including request overhead ~3.6 kB. Thin 3D line and separate pose for the struggle. | Eye and bill crop, dive, hold, moon and secured stills |
+| Loss and return · 08–09 | Three animated shark silhouettes and disturbance masks in the sea shader. Progressive catch dissolve. Indexed curved ribs, spine, tail and ties in catch.js. About 5.5k skeleton triangles, 24.9k reused fish triangles. ~1.3 kB incremental transfer. | Loss and home WebPs. Reduced movement and bent torso. No separate Manolin mesh |
+| Interface and sound · all | Local type, SVG, HTML and ES modules. Procedural filtered surf, no audio download. Static mode releases optional groups. | One initial HTML poster, then per-chapter WebPs and guide. No-script path includes all chapters |
+| Guide and credits · all | Independent HTML with provisional MLA 9 source list. The original publication is distinct from an edition used for close reading. See [source reconciliation](../ACADEMIC.md). | HTML and local fonts, no canvas |
+
+---
+
+# Archived production inventory · Phase 4
 
 Numbers identify the planned chapters in [Production](PRODUCTION.md). Each row is a reusable family. Transfer estimates use local gzip for code and actual bytes for binary assets, rounded in decimal kB. Shared modules count once across rows. Triangle counts describe generated meshes before view culling. All procedural work, SVG, text changes and exported posters are original, AI-assisted project work. No external model, image, paid pack, source excerpt or Liberty material is included. Retain project ownership records and confirm distribution terms before release. The approved concept images remain review references outside Git.
 

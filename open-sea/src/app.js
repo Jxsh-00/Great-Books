@@ -86,7 +86,7 @@ function renderUI(beat){
   shot.style.setProperty('--p',100*progress+'%')
   $('h1').style.opacity=isStill()||id!=='sea'?1:beat.fade
   for(const a of document.querySelectorAll('.read,.readlink')){
-    a.href='reader.html?from='+progress.toFixed(6)+'&quality='+select.value+(id==='sea'?'':'&study='+id)+a.hash
+    a.href='reader.html?from='+progress.toFixed(6)+'&quality='+select.value+'&study='+id+a.hash
   }
   // An arrow always goes to the next marker in its own direction, even
   // between markers, where the nearest caption may already have changed.

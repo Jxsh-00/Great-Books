@@ -1,4 +1,10 @@
-# Phase 4 · Open sea and asset studies
+# Phase 5A · The Old Man and the Sea
+
+[Launch the voyage](http://127.0.0.1:8744/) · [Guide](http://127.0.0.1:8744/reader.html#t0) · [Review frames and film](../../phase-5a-review/index.html)
+
+Run the local commands below. Scroll through all ten chapters in one document, or choose Chapters to jump. The reading guide returns to your saved position. See [production notes](PRODUCTION.md) for URL conventions, lifecycle and measurement details, [inventory](ASSETS.md) for provenance and [academic requirements](../ACADEMIC.md) for the classroom crosswalk. Phase 5B review is pending.
+
+## Archived Phase 4 · Open sea and asset studies
 
 [Production notes](PRODUCTION.md) · [Inventory](ASSETS.md) · [Phase 4 review](../../phase-4-review/index.html)
 

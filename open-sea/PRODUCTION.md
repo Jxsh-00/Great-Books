@@ -1,4 +1,50 @@
-# Phase 4 · Reusable production studies
+# Phase 5A · Integrated voyage
+
+[Launch](http://127.0.0.1:8744/) · [Reading guide](http://127.0.0.1:8744/reader.html#t0) · [Local evidence](../../phase-5a-review/index.html) · [Academic requirements](../ACADEMIC.md)
+
+## Integration
+
+- The default route is one sticky stage. One animation scheduler samples native scroll. The independent elapsed clock drives water, rowing, fish, shadows and particle motion. Stable fragment URLs such as [#encounter/0.76342](http://127.0.0.1:8744/#encounter/0.76342) restore local fractions. Use the chapter name alone for the directed landing. The viewport-height weights in src/journey.js total 17.17. Each chapter has its own transition window. The sea’s five camera poses remain available. The final horizon stays until deliberate navigation.
+- src/controls.js owns chapter links, camera marks, history, focus, guide URLs and ending actions. In-document jumps push history. Scroll updates replace the current location when settled. The guide carries chapter, fraction, quality and opt-in audio. Browser autoplay rules may defer resumed sound until interaction. Audio is one filtered noise bed with smoothly varying gain and cutoff. No recorded harbor or music track.
+- src/app.js controls loading, quality, visibility, audio and a single requestAnimationFrame loop. src/stage.js holds one Three.js renderer. Only three optional slots exist. Harbor is requested after the opening render, dive on approach to 06 and catch late in 07. Direct jumps request only relevant slots. Pending imports share a key and late results are ignored when unwanted. Pending downloads are not aborted. A missing required group shows its poster. On rendering errors the guide and stills remain usable.
+- One allocation per optional group is retained after first use for reverse travel. Hiding changes drawing only. The retained approach fixed a brief fallback when backing out of Reflection. Stills and reduced motion dispose optional groups, retaining the shared core for resume. Full stage disposal releases shared resources on non-cached exit or context rebuild. Hidden tabs and the open menu suspend updates. Browser history cache retains a suspended document.
+- Use `?study=sea`, `?study=harbor`, `?study=dive&at=1`, `?study=light&at=.5`, `?study=return&at=1` for isolated checks. Append `?review&time=1.6` before a chapter hash to freeze simulation. Use `?review` for timing. On a live review page window.seaReview exposes stats, geometryBytes and the still exporter. Keep original root files, archived evidence and phase checkpoints intact.
+
+## Measurement record
+
+Windows Chromium via Playwright, ANGLE D3D11 NVIDIA GeForce RTX 5050 Laptop GPU, approximately 144 Hz. Fresh context per timing run, 1.2 s warm-up, linear scroll from start to end and back. Browser animation frame intervals include stalls and measure cadence, not GPU timer queries. The Phase 4 AMD 780M results below used a different machine and refresh rate. The agreed 60 Hz device and a physical phone still require validation.
+
+| Run | Median / mean FPS | p95 / worst ms | Cold / complete bytes |
+|---|---:|---:|---:|
+| Desktop High 1440 × 900, 8 s | 144.93 / 141.62 | 7.1 / 55.6 | 446,338 / 451,256 |
+| Desktop Lean, 8 s | 144.93 / 142.12 | 7.1 / 35.3 | 446,338 / 451,256 |
+| Phone emulation High, 390 × 844 DPR 3, 8 s | 144.93 / 141.62 | 7.1 / 48.5 | 379,778 / 384,696 |
+| High, ten 2.1 s stress trips | 144.93 / 142.43 | 7.1 / 76.4 | 446,338 / 451,256 |
+| High, three consecutive 20 s trips | 142.86 / 135.59 | 8.1 / 350.8 | 446,338 / 451,256 |
+
+One minute is a longer sample, not a five-minute thermal test. The worst interval indicates a real hitch in the sample. No claim about its cause. Cold reader transfer with scripting off measured 120,827 bytes. After the final contrast and study-link patch, a fresh transfer check measured 127,192 B for the script-enabled reader, 446,364 / 451,282 B for desktop entry / full journey and 379,804 / 384,722 B for the corresponding emulated phone. The timing table and recording precede that small patch. Transfer is browser navigation plus resources including header estimates. Complete means live travel on the default route, excluding guide visits, static variants, recordings and debug captures. Opening includes the adjacent harbor. In the desktop High traversal these were the incremental transfers and maximum main-pass counts within each chapter, including transitions.
+
+| Chapter | Additional B | Calls | Triangles |
+|---|---:|---:|---:|
+| 01 Prologue | 446,338 | 39 | 444,246 |
+| 02 Cuba | 0 | 38 | 444,054 |
+| 03 Days | 0 | 38 | 444,054 |
+| 04 Departure | 0 | 38 | 444,054 |
+| 05 Open sea | 3,641 | 32 | 385,402 |
+| 06 Encounter | 0 | 23 | 376,682 |
+| 07 Struggle | 1,277 | 23 | 376,682 |
+| 08 Loss | 0 | 24 | 407,086 |
+| 09 Return | 0 | 30 | 441,026 |
+| 10 Reflection | 0 | 30 | 441,026 |
+
+- Ten stress trips ended with 48 resident geometries, six High textures and three optional groups each time. Unique geometry typed arrays totaled 14,489,752 B High and 10,992,664 B Lean. Five maps with mipmaps about 2.67 MiB. High adds 4 MiB shadow color and an estimated 2–4 MiB depth, about 8.7–10.7 MiB in total excluding browser buffers, poster decode and driver overhead. No physical GPU memory counter was available.
+- 12 Node tests using npm test. Pass a Playwright Page to checkJourney in tests/browser.mjs for all ten chapter links, rapid jumps, retained canvas and document, history, refresh, guide and audio state, exact fraction, orientation, quality, static and context recovery. Playwright is an external test harness. No dependency was added.
+- Live checks at 1440 × 900, 390 × 844, 320 × 568, 768 × 1024, 844 × 390 covered all landings plus 261 positions each through both directions. No measured essential control collisions or horizontal overflow. Chromium reported a single scheduled loop and zero after settling in Stills. No-script guide and source links, reduced motion, denied WebGL, failed Three, optional module and shader failures, delayed loading and recovered context checked. The final static-pose background sample at 50 chapter landings reached minimum ratios of 3.58∶1 large and 5.28∶1 regular after darkening highlights in Loss. This excludes the ivory entrance button, icons, transitions and changing light. This does not certify full accessibility or every moving highlight.
+- The dive uses a textured water veil. The marlin catch, passing shark shadows and ribs use a stylized transition. The return uses a different camera, lighting and posture. No physical line simulation or detailed Manolin model. The guide carries the full sequence. The harbor is an imagined waterfront. Use the source and verification plan in ACADEMIC.md before final academic sign-off.
+
+---
+
+# Archived Phase 4 · Reusable production studies
 
 [Run locally](README.md) · [Asset inventory and provenance](ASSETS.md) · [Comparison gallery](../../phase-4-review/index.html) · [Approved design notes](../../phase-3a/DESIGN.md)
 

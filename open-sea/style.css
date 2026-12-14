@@ -426,6 +426,9 @@ body:not(.story) .shot[data-scene=prologue] footer{display:none}
 .story [data-scene=reflection] .deep{display:flex;width:fit-content;margin-inline:auto}
 .story [data-scene=reflection] .finish{gap:clamp(13px,2.6vw,42px)}
 .story [data-scene=loss] .thought{top:56%}
+@media(min-aspect-ratio:1001/1000){
+.story [data-scene=loss]:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 36% 52% at 19% 55%,#0316259c 10%,transparent)}
+}
 @media(max-aspect-ratio:1/1){
 .story [data-scene=reflection] .thought h1{font-size:min(10.1vw,6.3svh)}
 .story [data-scene=reflection] footer{flex-direction:column}
