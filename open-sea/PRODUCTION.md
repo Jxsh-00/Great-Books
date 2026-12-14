@@ -1,4 +1,8 @@
-# Phase 5B · Academic integration
+# Production notes · Phase 6A–6B
+
+Use the [release guide](RELEASE.md) for current architecture, tests, access limits, hosting settings and the presentation checklist. [README](README.md) contains local startup commands. The chapter-to-topic table below still applies. The following milestone records preserve previous measurements and code paths. The early entry script now replaces the old return module. Production has no review API or asset study selector.
+
+## Archived Phase 5B · Academic integration
 
 [Reader](http://127.0.0.1:8744/reader.html#t0) · [Matrix and sources](../ACADEMIC.md) · [Rendered evidence](../../phase-5b-review/index.html) · [Inventory](ASSETS.md)
 

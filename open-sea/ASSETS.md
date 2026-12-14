@@ -1,4 +1,8 @@
-# Production inventory · Phase 5B
+# Production inventory · Phase 6A–6B
+
+The [release guide](RELEASE.md) describes distribution boundaries and outstanding rights review. The [build allowlist](build.mjs) copies 38 original WebP views, four local WOFF2 files and both SIL Open Font License notices. It also includes only the required minified Three.js 0.180.0 core and module files and the MIT notice in vendor/three-LICENSE.txt. The package has no external runtime requests except readers choosing to follow links. Canvas art, models, lighting and Web Audio remain procedural. No new third-party art was added. The asset descriptions below document provenance.
+
+## Archived inventory · Phase 5B
 
 Reader-only assets use the existing local fonts, one inline original SVG diagram, HTML and CSS. Six new reader-*.webp images total 218,662 bytes. These are 896 × 560 site-renderer exports at time 1.6 and WebP quality 0.72. They use prologue/0, cuba/0.4, encounter/0.83, open-sea/0.5, return/0.66 and reflection/0.82. Decorative crops reinforce the primary prose. No camera, shader or model changes. The iceberg diagram has visible HTML text on both sides of the waterline and equivalent prose for all three states. No external runtime resources, new dependencies, bundled literary texts, slides or review media.
 

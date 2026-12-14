@@ -1,4 +1,30 @@
-# Phase 5B · The Old Man and the Sea
+# The Old Man and the Sea · A Pulitzer Prize Literary Experience
+
+**Phase 6A–6B · Local release candidate**
+
+[Start the voyage](http://127.0.0.1:8746/) · [Open the reading guide](http://127.0.0.1:8746/reader.html#t0) · [Review the academic matrix](../ACADEMIC.md) · [Test results and classroom checklist](RELEASE.md) · [Screenshot gallery](../../phase-6-review/index.html)
+
+The site studies the Pulitzer Prize through Ernest Hemingway’s 1953 Fiction award. Use the ten cinematic chapters as prompts or start directly with the fifteen HTML readings. Select Topics on small screens, follow a citation to its MLA entry and use browser Back to resume. Stills keeps the narrative accessible without 3D. The reader also works with scripting disabled.
+
+## Run from open-sea
+
+Use Node 24 and npm. In a fresh checkout install the locked dependency with `npm ci --ignore-scripts --no-audit --no-fund`. In an existing checkout with the locked Three.js already installed, start with the tests.
+
+```powershell
+npm test
+npm start
+```
+
+Development uses [port 8744](http://127.0.0.1:8744/). To make a static copy, in a second shell in the same folder run the following. Skip starting a second server if the local review preview is already listening on 8746.
+
+```powershell
+npm run build
+python -B -m http.server 8746 --bind 127.0.0.1 --directory dist
+```
+
+This Python example is for functional review. It does not reproduce compression. The current Express review server and the [release guide](RELEASE.md) describe the measured configuration. Only `open-sea/dist` is a hosting artifact. Keep the historic root site intact. No publication is authorized.
+
+## Archived Phase 5B · The Old Man and the Sea
 
 [Start with the Pulitzer Prize](http://127.0.0.1:8744/reader.html#t0) · [Voyage](http://127.0.0.1:8744/) · [Academic compliance](../ACADEMIC.md) · [Review captures](../../phase-5b-review/index.html)
 
