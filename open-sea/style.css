@@ -390,6 +390,9 @@ body:not(.story) .shot[data-scene=prologue] footer{display:none}
 .story .title:focus-within,.story .begin:focus{opacity:1}
 .story .begin{bottom:7%}
 .story .begin span{font-size:23px}
+/* Native scroll belongs to main. Focusing a link in a sticky shot could
+   move the document away from an exact deep link during startup. */
+.story .shot{position:fixed;inset:0}
 .story .title{top:15%}
 .story .title h1{font-size:min(9.5vw,14svh)}
 .story .title p{margin:3.2svh auto .6svh}

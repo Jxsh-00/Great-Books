@@ -53,13 +53,17 @@ let visible=true,previous=0,clock=fixed?Number(params.get('time')):1.6,low=false
 const samples=[],durations=[]
 if(['high','lean','static'].includes(params.get('quality')))select.value=params.get('quality')
 const isStill=()=>fault||select.value==='static'||motion.matches
-const awake=()=>visible&&!document.hidden&&!menu.open
+let leaving=false
+const awake=()=>!leaving&&visible&&!document.hidden&&!menu.open
 function status(message){$('output').textContent=message}
 function request(){if(!raf && awake())raf=requestAnimationFrame(frame)}
 function go(p){
   const value=clamp(p)
   scrollTo({top:value*range,behavior:'instant'})
   commanded={y:scrollY,value}
+  // Publish the route now. Resize and guide clicks can precede the next frame.
+  progress=value
+  if(story)renderUI(timeline(value,width/height))
   dirty=true;request()
 }
 function measure(){
@@ -112,7 +116,7 @@ function syncStillControl(){
   const still=isStill(),locked=fault||motion.matches
   $('.still span').textContent=still?'Still':'Stills'
   $('.still').setAttribute('aria-pressed',String(still))
-  $('.still').setAttribute('aria-label',locked?'Still view. Open display options':still?'Resume the moving ocean':'Switch to still images')
+  $('.still').setAttribute('aria-label',locked?'Still view. Open display options':still?'Still · Resume the moving ocean':'Stills · Switch to still images')
 }
 function fail(reason){
   fault=true
@@ -222,19 +226,31 @@ async function configure(){
     dirty=true;request()
   }catch(e){fail(e.message)}finally{loading=false}
 }
+function changeAudio(action){
+  const context=sound
+  if(!context||context.state==='closed')return
+  context[action]().catch(()=>{
+    if(!leaving&&context===sound)status(action==='resume'?'Tap Sound to resume':'Audio unavailable')
+  })
+}
 function suspension(){
   previous=0
-  if(awake()){if(sound && $('.sound').getAttribute('aria-pressed')==='true')sound.resume();request()}
-  else{sound?.suspend();cancelAnimationFrame(raf);raf=0}
+  if(awake()){if(sound && $('.sound').getAttribute('aria-pressed')==='true')changeAudio('resume');request()}
+  else{changeAudio('suspend');cancelAnimationFrame(raf);raf=0}
 }
 document.addEventListener('visibilitychange',suspension)
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;suspension()}).observe(shot)
 addEventListener('pagehide',e=>{
+  leaving=true
   cancelAnimationFrame(raf);raf=0
-  if(!e.persisted){wanted=[];stage?.dispose();sound?.close()}
-  else sound?.suspend()
+  if(!e.persisted){
+    wanted=[];stage?.dispose()
+    const context=sound
+    sound=null
+    context?.close().catch(()=>{}) // The document may already be gone.
+  }else changeAudio('suspend')
 })
-addEventListener('pageshow',suspension)
+addEventListener('pageshow',()=>{leaving=false;suspension()})
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Context lost')})
 canvas.addEventListener('webglcontextrestored',()=>{stage?.dispose();stage=null;loaded.clear();fault=false;configure()})
 motion.addEventListener('change',configure)
@@ -273,6 +289,7 @@ $('.sound').onclick=async()=>{
     const on=$('.sound').getAttribute('aria-pressed')==='false'
     if(on){sound.resume().catch(()=>status('Tap Sound to resume'))}else await sound.suspend()
     $('.sound').setAttribute('aria-pressed',String(on));$('#soundState').textContent=on?'On':'Off'
+    $('.sound').setAttribute('aria-label',on?'Sound On':'Sound Off')
   }catch{status('Audio unavailable')}
 }
 // Keep opt-in on a guide round trip. Resume on a trusted gesture if the
@@ -280,6 +297,11 @@ $('.sound').onclick=async()=>{
 document.addEventListener('click',event=>{
   const guide=event.target.closest('a[href*="reader.html"]')
   if(!guide)return
+  if(story){
+    // A scroll or a quality change can be newer than the last painted shot.
+    const at=scrollY===commanded?.y?commanded.value:clamp(scrollY/range)
+    renderUI(timeline(at,width/height))
+  }
   const url=new URL(guide.href)
   if($('.sound').getAttribute('aria-pressed')==='true')url.searchParams.set('audio','on')
   else url.searchParams.delete('audio')
@@ -292,7 +314,7 @@ else if(target||params.has('at'))go(target?Number(target[1])/100:Number(params.g
 configure()
 if(params.get('audio')==='on'){
   $('.sound').click()
-  const unlock=()=>{if($('.sound').getAttribute('aria-pressed')==='true'&&awake())sound?.resume()}
+  const unlock=()=>{if($('.sound').getAttribute('aria-pressed')==='true'&&awake())changeAudio('resume')}
   addEventListener('pointerdown',unlock,{once:true})
   addEventListener('keydown',unlock,{once:true})
 }

@@ -15,7 +15,7 @@ export async function checkReader(browser,base='http://127.0.0.1:8744/'){
     await jump('t0')
     const ids=await p.locator('nav a').evaluateAll(a=>a.map(x=>x.hash.slice(1)))
     assert(ids.length===15,'topic count')
-    for(const [width,height] of [[1440,900],[390,844],[320,568],[768,1024],[844,390]]){
+    for(const [width,height] of [[1440,900],[1920,1080],[1366,768],[390,844],[320,568],[768,1024],[844,390]]){
       await p.setViewportSize({width,height})
       for(const zoom of [100,200]){
         await p.evaluate(scale=>document.documentElement.style.fontSize=scale+'%',zoom)
@@ -91,8 +91,6 @@ export async function checkReader(browser,base='http://127.0.0.1:8744/'){
       const hash='#'+chapter+'/0.56273'
       await p.goto(base+'?quality=lean'+hash)
       await p.waitForSelector('body.live')
-      await p.waitForFunction(hash=>location.hash===hash && document.querySelector('.prize').href.includes('from=0.5627300'),hash)
-      await p.evaluate(()=>document.fonts.ready)
       await p.locator(chapter==='prologue'?'.prize':'.deep').click()
       await p.waitForSelector('#'+id+':target')
       await p.waitForLoadState('load')
@@ -110,7 +108,7 @@ export async function checkReader(browser,base='http://127.0.0.1:8744/'){
     await p.route('**/three.module.min.js',r=>r.abort())
     await p.goto(base+'?review#struggle/0.55')
     await p.waitForSelector('[data-scene=struggle]')
-    await p.waitForFunction(()=>window.seaReview.state.fault)
+    await p.getByText('Still view · 3D unavailable',{exact:true}).waitFor()
     await p.locator('.deep').click()
     await p.waitForSelector('#t4')
     assert(!errors.length,errors.join(','))

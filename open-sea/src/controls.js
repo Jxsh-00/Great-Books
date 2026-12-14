@@ -12,7 +12,7 @@ export function controls(go){
   title.tabIndex=-1
   shot.removeAttribute('data-scene')
   $('.pins').remove()
-  $('.studies').remove()
+  $('.studies')?.remove()
   $('dialog .readlink').insertAdjacentHTML('afterend','<a class="readlink credits" href="reader.html#about">About the Project</a>')
   $('.chapter').insertAdjacentHTML('afterend','<div class="finish" hidden><a class="readlink" href="reader.html#t8">Conclusion</a><a class="readlink" href="reader.html#t9">Works Cited</a><a class="readlink" href="reader.html#about">Credits</a><a href="#prologue">Replay ↺</a></div>')
   $('.brand').href='#'+chapters[0].id
@@ -27,7 +27,7 @@ export function controls(go){
   function target(){
     const [key,t]=location.hash.slice(1).split('/')
     const c=byId(key)
-    return c?position(c,Number.isFinite(+t)?Math.min(.9999999,+t):c.landing):0
+    return c?position(c,Number.isFinite(+t)?Math.min(c===chapters.at(-1)?1:.9999999,+t):c.landing):0
   }
   history.scrollRestoration='manual'
   function jump(){
