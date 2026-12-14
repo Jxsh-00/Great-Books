@@ -4,12 +4,13 @@ const $=s=>document.querySelector(s)
 const pad=n=>String(n).padStart(2,'0')
 const byId=id=>chapters.find(c=>c.id===id)
 export function controls(go){
-  const nav=$('dialog nav'),shot=$('.shot'),title=$('h1'),menu=$('dialog')
+  const nav=$('dialog nav'),shot=$('.shot'),title=$('.thought h1'),menu=$('dialog')
   document.body.classList.add('story')
   document.title='The Old Man and the Sea · Ernest Hemingway'
   $('main').style.height=(1+length)*100+'svh'
   $('main').setAttribute('aria-label','The Old Man and the Sea')
   title.tabIndex=-1
+  shot.removeAttribute('data-scene')
   $('.pins').remove()
   $('.studies').remove()
   $('.brand').href='#'+chapters[0].id
@@ -87,7 +88,7 @@ export function controls(go){
     for(const a of document.querySelectorAll('.read,.readlink')){
       a.href='reader.html?chapter='+c.id+'&from='+p.toFixed(7)+'&quality='+quality+a.hash
     }
-    if(focus){title.focus({preventScroll:true});focus=false}
+    if(focus){(n===1?$('.title h1'):title).focus({preventScroll:true});focus=false}
   }
   return {render,target}
 }

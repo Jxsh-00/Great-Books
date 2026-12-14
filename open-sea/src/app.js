@@ -17,6 +17,11 @@ const posters={
 }
 const seaDescription=$('picture img').alt
 const story=!params.has('study')
+if(!story){
+  $('.title').remove();$('.begin').remove()
+  shot.removeAttribute('data-scene')
+  $('.read').hash='t4'
+}
 const timeline=(p,aspect)=>story?journey(p,aspect):frameAt(id,p,aspect)
 const ui=story?controls(go):null
 if(id!=='sea'){
@@ -118,12 +123,12 @@ function fail(reason){
   active=-1;dirty=true
   request()
 }
-const modules={harbor:()=>import('./harbor.js'),dive:()=>import('./dive.js')}
+const modules={catch:()=>import('./catch.js'),harbor:()=>import('./harbor.js'),dive:()=>import('./dive.js')}
 const pending=new Set(),loaded=new Set()
 let wanted=[]
 function prepare(beat){
   const n=beat.c.number
-  wanted=Object.keys(modules).filter(k=>k==='harbor'?n<=4||n>=9:n===6)
+  wanted=Object.keys(modules).filter(k=>k==='harbor'?n<=4||n===9:k==='catch'?n===9:n===6)
   if(n===5)wanted.push(beat.p<.5?'harbor':'dive')
   for(const key of loaded)if(!wanted.includes(key)){
     stage.release(key);loaded.delete(key)
@@ -138,7 +143,7 @@ function prepare(beat){
       pending.delete(key);dirty=true;request()
     })
   }
-  return !beat.environment||loaded.has(beat.environment)
+  return (!beat.environment||loaded.has(beat.environment))&&(beat.bones==null||loaded.has('catch'))
 }
 function frame(now){
   raf=0

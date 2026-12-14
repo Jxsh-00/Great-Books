@@ -81,10 +81,19 @@ function village({quad,box,pole,rope}){
     }
   }
   for(let i=0;i<15;i++){
-    const z=-i*6-1,h=i%4===1?4.45:7+rand()*1.6
+    const z=-i*6-1,h=i%4===1?4.45:6.7+rand()*2.45
     const wall=[0xbc7857,0xe7bc7e,0x87a7a1,0xda9879,0xada76f][i%5]
     box(-12,h/2+.8,z,6,h,5.96,wall)
-    box(-11.8,h+.93,z,6.85,.22,6.16,0x884934)
+    const shutter=[teal,0x713924,0x516774,0x435136][i%4]
+    if(i%3!==2){
+      for(const sign of [-1,1]){
+        const roof=(x,d)=>[x,h+.94+(1-d)*1.23,z+sign*d*3.12]
+        quad(roof(-15,0),roof(-8.47,0),roof(-8.47,1),roof(-15,1),0x964b31)
+        quad([-9,h+.69,z],roof(-9,0),roof(-9,1),[-9,h+.69,z+3*sign],wall)
+        for(let j=0;j<24;j++)pole(roof(-8.5-j*.27,0),roof(-8.5-j*.27,1),.056,0xb25838,.056,4)
+      }
+    }else box(-11.8,h+.93,z,6.85,.22,6.16,0x884934)
+    if(i%2===1)box(-9.22,h+1.28,z,.55,.76,6,wall)
     box(-8.95,h+.6,z,.35,.21,6.18,cream)
     for(let j=0;j<3;j++){
       const f=z-2+j*2
@@ -93,16 +102,22 @@ function village({quad,box,pole,rope}){
         box(-8.98,y,f,.19,2.66,1.44,cream)
         box(-8.85,y,f,.16,2.43,1.23,ink)
         for(const s of [-1,1]){
-          box(-8.7,y,f+s*.72,.11,2.28,.43,teal)
+          box(-8.7,y,f+s*.72,.11,2.28,.43,shutter)
           for(let l=0;l<9;l++)box(-8.62,y-.98+l*.239,f+s*.72,.08,.036,.42,0x62827a)
         }
         if(i%3===1)box(-8.72,y+.14,f,.15,.56,1.15,0xdf9951)
       }
       pole([-8.03,1,f-1],[-8.03,4.42,f-1],.083,cream)
     }
+    if(i%3===1){
+      for(let j=0;j<14;j++){
+        const a=z-3+j*.43
+        quad([-8.8,4,a],[-7.57,3.46,a],[-7.57,3.46,a+.43],[-8.8,4,a+.43],j%2?cream:shutter)
+      }
+    }
     box(-8.42,4.42,z,1.42,.19,6.1,0x9c5534)
     box(-7.86,5.39,z,.09,.1,6.03,timber)
-    for(let j=0;j<29;j++)box(-7.86,4.91,z-2.9+j*.208,.047,.94,.047,timber)
+    for(let j=0;j<(h>6?29:0);j++)box(-7.86,4.91,z-2.9+j*.208,.047,.94,.047,timber)
     if(i<9&&i!==4)palm(-7.39,z+.45,6.8+rand()*4)
     if(i)rope([-7.4,6,z],[-7.4,6,z+6],.72,.014,ink)
     pole([-7.4,1,z],[-7.4,6.4,z],.071,timber)
@@ -149,7 +164,7 @@ export function install(scene,u){
   village(quay);root.add(quay.finish());scene.add(root)
   const boats=[teal,0x894336,0x476175,teal,0xad6f3d].map((color,i)=>{
     const boat=dinghy(color)
-    boat.position.set(-3.88,0,-12-6.2*i);boat.rotation.y=-.26+.15*sin(i)
+    boat.position.set(-3.48-.84*sin(i*2.7),0,-12-6.35*i);boat.rotation.y=-.26+.15*sin(i)
     root.add(boat);return boat
   })
   // Shared noise gives plaster, timber and decking a weathered surface.
@@ -185,7 +200,7 @@ export function install(scene,u){
     root.position.set(-travel*.12-110*(1-shore)**2,0,travel)
     scene.fog=shore?fog:null
     fog.density=.019*shore
-    fog.color.copy(warm).lerp(violet,night*3)
+    fog.color.copy(warm).lerp(violet,Math.min(1,night*3))
     boats.forEach((boat,i)=>{
       boat.rotation.z=.04*sin(time*1.64+i)
       boat.position.y=.087*sin(time*1.46+i)

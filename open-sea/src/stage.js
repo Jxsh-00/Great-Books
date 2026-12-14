@@ -62,7 +62,7 @@ export function createStage(canvas,fail,pack) {
     boat.position.y=float.y;boat.rotation.set(float.pitch,0,float.roll,'ZXY')
     boat.updateMatrix()
     boat.matrixWorld.copy(boat.matrix)
-    rig.stroke(time)
+    rig.stroke(time,shot.rest,shot.bones)
     u.hullInverse.value.copy(boat.matrixWorld).invert()
     const {pitch,az,x,y,height,z,distance,fov,noon,sunAngle,sunHeight,haze}=shot
     const r=distance*Math.cos(pitch)
@@ -80,6 +80,7 @@ export function createStage(canvas,fail,pack) {
     fill.intensity=1.36-noon*.57
     hemi.intensity=1.12+noon*.36
     const {dusk,night,shore,depth,veil}=shot
+    u.rest.value=shot.rest??0
     u.dusk.value=dusk;u.night.value=night;u.shore.value=shore;u.veil.value=veil
     sun.color.lerp(bronze,dusk).lerp(moon,night)
     sun.intensity*=1-.53*night
@@ -87,15 +88,19 @@ export function createStage(canvas,fail,pack) {
     fill.intensity*=1-.49*dusk
     hemi.color.copy(sky).lerp(blue,night)
     hemi.intensity*=1-.34*dusk
+    if(shot.c){
+      fill.intensity+=night*2.4+(shot.bones??0)*1.05
+      hemi.intensity+=night*.84
+    }
     boat.visible=sea.surface.visible=sea.sky.visible=!depth
     extra?.(shot,time,lean)
     if(!extra){
       scene.fog=null
       for(const [key,{root,update}] of groups){
-        root.visible=key===shot.environment
+        root.visible=key===shot.environment||key==='catch'&&shot.bones!=null
         if(root.visible){
-          update(shot,time,lean)
-          scene.fog=root.fog??null
+          update(shot,time,lean,boat)
+          if(root.fog)scene.fog=root.fog
         }
       }
     }

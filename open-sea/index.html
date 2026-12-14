@@ -1,21 +1,23 @@
 <!doctype html>
 <html lang="en" class="voyage"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Open sea · The Old Man and the Sea</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Old Man and the Sea · Ernest Hemingway</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
 <body>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.min.js"}}</script>
 <script type="module" src="src/app.js"></script>
-<main aria-label="Chapter five, Open sea">
+<main aria-label="The Old Man and the Sea">
   <div class="pins" aria-hidden="true"><span id="sea-0" style="top:0%"></span><span id="sea-25" style="top:25%"></span><span id="sea-50" style="top:50%"></span><span id="sea-75" style="top:75%"></span><span id="sea-100" style="top:100%"></span></div>
-  <section class="shot">
-    <picture><source media="(orientation:portrait)" srcset="stills/phone-0.webp"><img src="stills/wide-0.webp" alt="A rower in a weathered wooden skiff, surrounded by open water."></picture>
+  <section class="shot" data-scene="prologue">
+    <picture><source media="(orientation:portrait)" srcset="stills/phone-dawn.webp"><img src="stills/wide-dawn.webp" alt="A rower in a weathered wooden skiff, surrounded by open water."></picture>
     <canvas aria-hidden="true"></canvas>
     <header>
-      <a class="brand" href="#sea-0" aria-label="Great Books, open sea"><svg class="mark" viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 18q12 -2 23 5 11-7 23-5M3 23q12-1 21 5 9-6 21-5M7 28q10 0 17 5 7-5 17-5M15 16a9 9 0 0 1 18 0M24 1v4M9 7l4 3m26-3-4 3M16 2l2 4m14-4-2 4"/></svg><span>Great Books</span></a>
+      <a class="brand" href="#sea-0" aria-label="Great Books"><svg class="mark" viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 18q12 -2 23 5 11-7 23-5M3 23q12-1 21 5 9-6 21-5M7 28q10 0 17 5 7-5 17-5M15 16a9 9 0 0 1 18 0M24 1v4M9 7l4 3m26-3-4 3M16 2l2 4m14-4-2 4"/></svg><span>Great Books</span></a>
       <button class="chap" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9H22M2 15H17"/></svg>Chapters</button>
-      <a class="read" href="reader.html#t4"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg><span>Read<span class="long">ing guide</span></span></a>
+      <a class="read" href="reader.html#t0"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg><span>Read<span class="long">ing guide</span></span></a>
       <button class="still" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h3v16H6zM15 4h3v16h-3z"/></svg><span>Stills</span></button>
       <button class="sound" aria-label="Ambient sound" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11v2m4-5v8m4-11v14m4-10v6m4-8v10m4-6v2"/></svg><span><span class="long">Sound </span><span id="soundState">Off</span></span></button>
     </header>
+    <div class="title"><h1 tabindex="-1">The Old Man<br><em>and the Sea</em></h1><p>Ernest Hemingway</p><a href="reader.html#t0" class="prize readlink"><svg class="laurel" viewBox="0 0 32 40" fill="currentColor" aria-hidden="true"><path d="M29 39Q8 34 7 10" stroke="currentColor" fill="none"/><path transform="translate(7 12) rotate(-4)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/><path transform="translate(8 19) rotate(-18)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/><path transform="translate(10 25) rotate(-29)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/><path transform="translate(14 31) rotate(-44)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/><path transform="translate(20 36) rotate(-60)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/></svg>1953 Pulitzer Prize for Fiction<svg class="laurel" viewBox="0 0 32 40" fill="currentColor" aria-hidden="true"><path d="M29 39Q8 34 7 10" stroke="currentColor" fill="none"/><path transform="translate(7 12) rotate(-4)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/><path transform="translate(8 19) rotate(-18)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/><path transform="translate(10 25) rotate(-29)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/><path transform="translate(14 31) rotate(-44)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/><path transform="translate(20 36) rotate(-60)" d="M0 0q-4-5 0-11Q3-6 0 0M1 1q1-6 7-8Q7-2 1 1"/></svg></a></div>
+    <a class="begin" href="#cuba">Begin the Voyage <span aria-hidden="true">↓</span></a>
     <div class="thought">
       <h1>Each stroke takes<br> him <em>farther out.</em></h1>
       <a class="deep readlink" href="reader.html#t4"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Isolation at sea<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></a>
@@ -27,7 +29,7 @@
     </footer>
     <div class="track" aria-hidden="true"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="now"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
     <output aria-live="polite"></output>
-    <noscript><a class="offline" href="reader.html#t4">Open the reading guide</a></noscript>
+    <noscript><a class="offline" href="reader.html#topics">Browse reading topics</a></noscript>
   </section>
 </main>
 <dialog aria-labelledby="title"><form method="dialog"><button aria-label="Close menu">Close ×</button></form>

@@ -21,14 +21,17 @@ export function rower(boat){
   })
   const axis=new Vector3(),pole=new Vector3(),reach=new Vector3()
   const tip=new Vector3(),direction=new Vector3()
-  function stroke(time){
+  function stroke(time,rest=0,exhausted=0){
     const phase=time*2*Math.PI/4.1+.26+.055*sin(time*.65)+.091*sin(time*1.53+.26)
     const drive=sin(phase)
     const yaw=.205-.33*cos(phase)
     const pull=MathUtils.smoothstep(drive,-.37,.44)
     torso.rotation.set(-.082+.132*cos(phase-.29),.029*sin(phase-.11),.022*sin(.93*time))
+    torso.rotation.x+=( -.21-.23*exhausted+.013*sin(time*1.7)-torso.rotation.x)*rest
+    torso.rotation.z+=exhausted*.065
     torso.position.copy(hip).applyQuaternion(torso.quaternion).negate().add(hip)
     for(const {sign:s,upper,lower,lever,blade,palm,contact} of sides){
+      lever.visible=rest<.85
       // Project the moving lock and blade into the wave field. Solve the
       // elevation twice since dipping the blade also changes its horizontal reach.
       let dip=-.25
@@ -46,6 +49,11 @@ export function rower(boat){
       // onto their perpendicular plane, then solve the triangle at fixed lengths.
       palm.position.copy(lever.position).addScaledVector(direction,-.39)
       palm.quaternion.copy(lever.quaternion)
+      if(rest){
+        palm.position.lerp(tip.set(s*(.078+.078*exhausted),.718-.22*exhausted+.018*sin(time*1.3+s),.54+.09*exhausted),rest)
+        palm.quaternion.slerp(boat.quaternion,rest)
+        contact.z*=1-rest
+      }
       upper.position.set(s*.208,.944,.929).applyQuaternion(torso.quaternion).add(torso.position)
       axis.subVectors(palm.position,upper.position)
       const distance=axis.length()

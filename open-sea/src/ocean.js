@@ -48,7 +48,7 @@ function grid(lean){
   return g
 }
 const common=`
-uniform float clock,day,haze,dusk,night,shore,veil;
+uniform float clock,day,haze,rest,dusk,night,shore,veil;
 uniform vec3 sun;
 uniform sampler2D grain;
 varying vec3 world;
@@ -182,7 +182,7 @@ void main(){
   float ao=max(abs(local.x)-beam*.87,max(-local.z-2.45,local.z-2.28));
   float shade=exp(-max(.0,ao)*2.6);
   float contactFoam=exp(-max(.0,ao)*10.)*smoothstep(.22,.67,crest.b)*.19;
-  churn+=contactFoam;
+  churn=churn*(1.-rest*.97)+contactFoam;
   col*=1.-.70*shade;
   col*=1.-.33*silhouette;
   vec2 shadowP=world.xz+sun.xz*.53;
@@ -205,7 +205,7 @@ void main(){
   gl_FragColor=vec4(col,1.);
 }`
 export function ocean(noise){
-  const uniforms={dusk:{value:0},night:{value:0},shore:{value:0},veil:{value:0},port:{value:null},starboard:{value:null},grain:{value:noise},clock:{value:0},day:{value:0},sun:{value:new T.Vector3()},haze:{value:0},detail:{value:1},speed:{value:speed},hullInverse:{value:new T.Matrix4()}}
+  const uniforms={rest:{value:0},dusk:{value:0},night:{value:0},shore:{value:0},veil:{value:0},port:{value:null},starboard:{value:null},grain:{value:noise},clock:{value:0},day:{value:0},sun:{value:new T.Vector3()},haze:{value:0},detail:{value:1},speed:{value:speed},hullInverse:{value:new T.Matrix4()}}
   const surface=new T.Mesh(grid(false),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide}))
   const sky=new T.Mesh(new T.SphereGeometry(2850,40,22),new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:common+'void main(){world=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',

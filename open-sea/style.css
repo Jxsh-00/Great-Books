@@ -379,8 +379,49 @@ header button{font-size:13px}
 .story .thought h1{font-size:clamp(30px,min(10.7vw,6.15svh),72px)}
 }
 @media(max-width:740px){.story .chapter{font-size:16px}}
+
+body:not(.story) .shot:not([data-scene]) :is(.title,.begin),
+.shot:not([data-scene=prologue]) :is(.title,.begin),
+.shot[data-scene=prologue] :is(.thought,.arrows,.local),
+body:not(.story) .shot[data-scene=prologue] footer{display:none}
+.shot[data-scene=prologue]:before{background:linear-gradient(#041421eb,#071f31ab 39%,transparent 66%,#03121f24 73%,#02111df0)}
+.story :is(.title,.begin){opacity:var(--fade)}
+.title h1:focus{outline:none}
+.story .title:focus-within,.story .begin:focus{opacity:1}
+.story .begin{bottom:7%}
+.story .begin span{font-size:23px}
+.story .title{top:15%}
+.story .title h1{font-size:min(9.5vw,14svh)}
+.story .title p{margin:3.2svh auto .6svh}
+.story .prize{color:#ffebc1}
+@media(min-aspect-ratio:1001/1000){
+.story [data-scene=cuba] .thought,.story [data-scene=return] .thought{left:57%;top:38%}
+.story [data-scene=cuba] h1{font-size:min(5vw,8.3svh)}
+.story :is([data-scene=cuba],[data-scene=return]):before{background:linear-gradient(#041524fa,#0415248a 13%,transparent 30%,transparent 64%,#03111efa),linear-gradient(270deg,#031420df,#031420ba 36%,transparent 65%)}
+}
+@media(max-aspect-ratio:1/1){
+.story .title{top:18%}
+.story .title h1{font-size:min(15.4vw,11svh)}
+.story .begin{bottom:11%}
+.story .title p{margin:2.8svh auto 0}
+.story .prize{font-size:clamp(17px,4.9vw,26px)}
+}
+@media(max-height:700px) and (max-aspect-ratio:1/1){
+.story .begin{bottom:12%}
+.story .title{top:16%}
+.story .title h1{font-size:min(15.2vw,10svh)}
+}
+@media(orientation:landscape) and (max-height:520px){
+.story .title{top:18%;left:7%;right:auto;text-align:left}
+.story .title h1{font-size:12svh}
+.story .title p{margin:2svh 0 0}
+.story .begin{bottom:17%;left:7%;transform:none}
+.story [data-scene=prologue]:before{background:linear-gradient(90deg,#041524bf,transparent 70%),linear-gradient(#041524f5,transparent 36%,transparent 70%,#041524f5)}
+}
+.story [data-scene=return]:before{background:linear-gradient(#041524fa,transparent 24%,transparent 73%,#03111efa),radial-gradient(ellipse at 85% 28%,#031420c9,transparent 53%)}
+@media(max-aspect-ratio:1/1){.story [data-scene=return]:before{background:linear-gradient(#041524fa,#041524c9 33%,transparent 58%,transparent 72%,#03111efa)}}
 @media(scripting:none){
 .voyage main{height:100svh}
-.pins,.voyage button,.local,.arrows{display:none}
+.pins,.voyage button,.local,.arrows,.shot .begin{display:none}
 .offline{position:absolute;bottom:5%;left:7%}
 }
