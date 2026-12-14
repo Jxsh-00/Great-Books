@@ -1,0 +1,193 @@
+import * as T from 'three'
+import {waves,speed} from './waves.js'
+
+// A periodic noise field with analytic slopes, generated once. Multiple rotated
+// frequency bands break up both the reflections and the wake without image assets.
+export function noiseField(){
+  const n=512, bytes=new Uint8Array(4*n*n)
+  let seed=28107
+  const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+  const table=Float32Array.from({length:n*n},rand)
+  const sat=x=>Math.min(255,Math.max(0,Math.round(255*x)))
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    let r=0,s=0,b=0
+    for(let f=4;f<=128;f*=2){
+      const x=i*f/n,y=j*f/n,x0=Math.floor(x),y0=Math.floor(y)
+      const a=x-x0,c=y-y0,u=a*a*(3-2*a),v=c*c*(3-2*c)
+      const val=(k,l)=>table[((y0+l)%f)*n+(x0+k)%f+f]
+      const A=val(0,0),B=val(1,0),C=val(0,1),D=val(1,1)
+      r+=6*a*(1-a)*((B-A)*(1-v)+(D-C)*v)
+      s+=6*c*(1-c)*((C-A)*(1-u)+(D-B)*u)
+      b+=((A*(1-u)+B*u)*(1-v)+(C*(1-u)+D*u)*v-.5)*Math.pow(4/f,.82)
+    }
+    const k=4*(j*n+i)
+    bytes.set([sat(.5+.18*r),sat(.5+.18*s),sat(.5+.62*b),sat(rand())],k)
+  }
+  const t=new T.DataTexture(bytes,n,n)
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.needsUpdate=true
+  return t
+}
+
+// Exponential concentric rings maintain dense contact geometry within a few
+// metres of the boat while covering 2.4 km. The last rings blend into the sky.
+function grid(lean){
+  const segments=lean?224:448,rings=lean?148:266
+  const v=[],indices=[]
+  for(let j=0;j<=rings;j++){
+    const r=.93*Math.expm1(j/rings*7.86)
+    for(let i=0;i<segments;i++){
+      const a=2*Math.PI*i/segments
+      v.push(r*Math.cos(a),0,r*Math.sin(a))
+      if(j===0)continue
+      const k=j*segments+i,l=j*segments+(i+1)%segments
+      indices.push(k-segments,l-segments,k,k,l-segments,l)
+    }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(indices)
+  return g
+}
+const common=`
+uniform float clock,day,haze;
+uniform vec3 sun;
+uniform sampler2D grain;
+varying vec3 world;
+const mat2 spin=mat2(.80,-.60,.60,.80);
+vec3 horizon(){return mix(vec3(.94,.785,.602),vec3(.64,.77,.80),day);}
+float field(vec2 p){return texture2D(grain,p).b;}
+vec3 skyColor(vec3 d){
+  float h=max(.0,d.y);
+  float light=max(dot(d,sun),0.);
+  vec3 tint=mix(vec3(.20,.354,.434),vec3(.105,.276,.426),day);
+  vec3 col=mix(horizon(),tint,1.-exp(-h*(3.6-haze)));
+  vec2 p=d.xz/(.25+h)*vec2(.15,.22)+vec2(clock*.00052,0.);
+  float cloud=field(p)*.62+field(spin*p*3.1)*.28+field(p*8.)*.10;
+  col=mix(col,mix(vec3(.29,.35,.39),vec3(1.,.936,.82),light),smoothstep(.37,.79,cloud)*smoothstep(.0,.06,h)*.92);
+  return col+vec3(1.,.76,.47)*(.23*pow(light,9.)+1.4*pow(light,1000.));
+}
+`
+const waveCode=waves.map(({kx,kz,a,omega,phase})=>{
+  const f=n=>n.toFixed(7)
+  return `wave(vec2(${f(kx)},${f(kz)}),${f(a)},${f(phase)}-(${f(omega)})*clock);`
+}).join('\n')
+const vertex=common+`
+varying vec2 gradient;
+vec3 offset;
+void wave(vec2 k,float a,float phase){
+  float t=dot(position.xz,k)+phase;
+  float fade=1.-smoothstep(70.,170.,length(position.xz)*length(k));
+  offset+=a*fade*vec3(sin(t),k*cos(t));
+}
+void main(){
+  offset=vec3(0.);
+  ${waveCode}
+  world=position+vec3(0.,offset.x,0.);
+  gradient=offset.yz;
+  gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+}`
+const fragment=common+`
+varying vec2 gradient;
+uniform mat4 hullInverse;
+uniform vec3 port,starboard;
+float bladeWash(vec3 blade,float noiseValue){
+  vec2 d=world.xz-blade.xy;
+  d.y*=.82;
+  float r=length(d);
+  float rim=exp(-17.*abs(r-.31+.13*noiseValue));
+  return blade.z*(.6*rim+.6*exp(-3.8*r));
+}
+uniform float detail;
+uniform float speed;
+vec2 slope=vec2(0.);
+void wave(vec2 k,float a,float phase){
+  float w=dot(world.xz,k)+phase;
+  float f=length(fwidth(world.xz))*length(k);
+  slope+=a*k*cos(w)*(1.-smoothstep(.8,3.3,f));
+}
+void main(){
+  vec3 local=(hullInverse*vec4(world,1.)).xyz;
+  float u=clamp((local.z+2.54)/4.82,0.,1.);
+  float beam=.79*(1.-pow(1.-u,3.1))*(1.-.26*pow(u,3.9));
+  // Suppress the free surface inside the solid hull below the floor boards.
+  if(local.z<2.04 && local.z> -1.88 && abs(local.x)<beam*.47) discard;
+  vec3 eye=cameraPosition-world;
+  float dist=length(eye);
+  vec3 V=eye/dist;
+  vec2 p=world.xz-vec2(0.,clock*speed);
+  float t=clock;
+  float nearWave=1.-smoothstep(12.,155.,dist);
+  vec3 band=texture2D(grain,p*vec2(.039,.084)+vec2(.012,-.032)*t).rgb;
+  vec3 crest=texture2D(grain,spin*p*vec2(.31,.17)+vec2(-.03,-.056)*t+.05*band.rg).rgb;
+  if(detail>.5){
+    ${waveCode}
+  }else{slope=gradient;}
+  vec2 g=slope+(band.rg-.5)*.48+(crest.gr-.5)*(.37+.18*band.b);
+  if(detail>.5 && dist<122.){
+    vec2 fine=texture2D(grain,p*vec2(.67,1.13)+.059*crest.rg+vec2(.047,-.15)*t).rg;
+    g+=nearWave*(fine-.5)*(.27+.25*crest.b);
+  }
+  float z=world.z;
+  float trail=max(0.,z-1.);
+  float foamDrift=(band.r-.5)*.24+sin(2.5*trail-t*1.55)*.042;
+  float edge=abs(world.x)-.68-trail*.155+foamDrift;
+  float foamDist=abs(edge+.74*(band.b-.5)+.39*(crest.b-.5)+.10*sin(z*4.-t*3.));
+  float strip=exp(-foamDist*(8.1/(1.+trail*.16)));
+  float wake=strip*smoothstep(-1.8,.8,z)*exp(-trail*.14);
+  float turbulence=exp(-abs(world.x)*1.55)*smoothstep(1.94,2.6,z)*exp(-trail*.25);
+  float eddies=bladeWash(port,crest.b-.5)+bladeWash(starboard,crest.b-.5);
+  float churn=wake*(.48+.59*band.b)+.28*turbulence+eddies;
+  g+=eddies*(crest.rg-.5)*.64;
+  g+=vec2(sign(world.x)*cos(17.*edge+t),crest.g-.5)*.102*churn;
+  vec3 N=normalize(vec3(-g.x,1.,-g.y));
+  vec3 R=reflect(-V,N);
+  float NV=clamp(dot(V,N),0.,1.);
+  float fresnel=.023+.977*pow(1.-NV,6.7);
+  float depth=clamp(.38+world.y*.68+.48*band.b,0.,1.);
+  float sunlit=max(0.,dot(N,sun));
+  vec3 deep=mix(vec3(.011,.095,.130),vec3(.008,.078,.112),day);
+  vec3 scatter=mix(deep,vec3(.052,.248,.265),depth*(.19+.53*sunlit));
+  float sunCos=max(0.,dot(R,sun));
+  float breeze=field(p*.014+vec2(.03,.02)*band.rg);
+  sunCos*=1.-.003*(1.-breeze);
+  vec3 gold=mix(vec3(1.,.67,.33),vec3(1.,.81,.55),day);
+  vec3 reflected=mix(horizon(),vec3(.27,.45,.54),smoothstep(-.06,.85,R.y));
+  // Rough water breaks the reflected silhouette into vertical streaks.
+  vec2 towardHull=local.xz+R.xz*(.43/max(.12,R.y));
+  float silhouette=1.-smoothstep(.6,1.05,length(towardHull*vec2(1.18,.44)));
+  reflected=mix(reflected,vec3(.093,.073,.054),silhouette*.78);
+  reflected+=.20*(band.b-.5)+gold*.54*pow(sunCos,6.);
+  vec3 col=mix(scatter,reflected,min(.91,.016+fresnel*.67));
+  col+=vec3(.032,.064,.061)*(band.b-.42)+.063*(crest.b-.5);
+  float spec=pow(sunCos,42.)*.205+pow(sunCos,230.)*.60+pow(sunCos,1280.)*3.0;
+  col+=gold*spec*(1.18+1.7*fresnel);
+  col+=.1*vec3(.38,.71,.69)*smoothstep(.12,.34,world.y)*sunlit;
+  float ao=max(abs(local.x)-beam*.87,max(-local.z-2.45,local.z-2.28));
+  float shade=exp(-max(.0,ao)*2.6);
+  float contactFoam=exp(-max(.0,ao)*10.)*smoothstep(.22,.67,crest.b)*.19;
+  churn+=contactFoam;
+  col*=1.-.70*shade;
+  vec2 shadowP=world.xz+sun.xz*.53;
+  col*=1.-.31*exp(-dot(shadowP*vec2(1.1,.47),shadowP*vec2(1.1,.47)));
+  float speck=texture2D(grain,p*.165+band.rg*.037,-.56).a;
+  float bubbles=smoothstep(.45,.80,crest.b+.30*(band.r-.4)+.8*(speck-.5));
+  bubbles*=smoothstep(.28,.77,speck+crest.g*.21);
+  bubbles=mix(bubbles,smoothstep(.38,.59,crest.b+speck*.16),.42)*smoothstep(.23,.63,band.b+.15*crest.r);
+  col*=.75+.22*band.b+.22*breeze;
+  col+=gold*pow(sunCos,18.)*smoothstep(.3,.8,breeze)*.15;
+  col=mix(col,vec3(.73,.835,.805),min(.88,churn*(.095+1.18*bubbles)));
+  col=mix(col,horizon(),1.-exp(-pow(dist*(.00035+.0028*haze),1.4)));
+  gl_FragColor=vec4(col,1.);
+}`
+export function ocean(noise){
+  const uniforms={port:{value:null},starboard:{value:null},grain:{value:noise},clock:{value:0},day:{value:0},sun:{value:new T.Vector3()},haze:{value:0},detail:{value:1},speed:{value:speed},hullInverse:{value:new T.Matrix4()}}
+  const surface=new T.Mesh(grid(false),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide}))
+  const sky=new T.Mesh(new T.SphereGeometry(2850,40,22),new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
+    vertexShader:common+'void main(){world=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:common+'void main(){gl_FragColor=vec4(skyColor(normalize(world)),1.);}'}))
+  sky.renderOrder=-1
+  function lean(value){
+    if(value===(uniforms.detail.value===0))return
+    surface.geometry.dispose();surface.geometry=grid(value);uniforms.detail.value=value?0:1
+  }
+  return {surface,sky,uniforms,lean}
+}

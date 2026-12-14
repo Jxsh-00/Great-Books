@@ -1,0 +1,6 @@
+# Great Books · working agreement
+
+- The authorized implementation is Chapter 05, Open sea, in `open-sea/` on `feat/open-sea-prototype`. Preserve the original site at the root and the main branch. Keep unrelated work intact. Obtain separate authorization for publishing, pushing, deployment or extending production to other scenes.
+- The approved visual baseline lives beside the checkout in `../phase-3a/`. Review DESIGN.md, review.html and the five desktop and phone compositions. Keep the baseline intact. The two GBOOKS reports supply discovery, academic caveats and architecture. The Liberty document is a reference only. Do not import its assets or code.
+- Keep local project material under GBOOKS. Use local ES modules, one Three.js renderer, one scheduler, reversible native scroll, shared CPU/GPU waves and an independent HTML reading path. Preserve reduced-motion behavior and stills. Academic text remains provisional pending the class presentation and edition.
+- Follow the instructions in [the prototype guide](open-sea/README.md). Run the Node tests and verify actual renders at all five camera markers. Compare phone and desktop crops. Report simulated-device and GPU limitations explicitly.
