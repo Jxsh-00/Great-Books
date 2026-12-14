@@ -197,7 +197,12 @@ void main(){
   col=mix(col,horizon(),1.-exp(-pow(dist*(.00035+.0028*haze),1.4)));
   col*=mix(vec3(1.),vec3(.8,.65,.63),dusk);
   col*=mix(vec3(1.),vec3(.43,.56,.78),night);
-  gl_FragColor=vec4(mix(col,vec3(.03,.2,.25),veil),1.);
+  if(veil>0.){
+    float front=smoothstep(.0,1.,veil+.43*(crest.b-.5)*sin(3.14159*veil));
+    col=mix(col,vec3(.03,.2,.25),front);
+    col+=vec3(.18,.37,.36)*sin(3.14159*veil)*smoothstep(.46,.82,band.b+crest.b*.24);
+  }
+  gl_FragColor=vec4(col,1.);
 }`
 export function ocean(noise){
   const uniforms={dusk:{value:0},night:{value:0},shore:{value:0},veil:{value:0},port:{value:null},starboard:{value:null},grain:{value:noise},clock:{value:0},day:{value:0},sun:{value:new T.Vector3()},haze:{value:0},detail:{value:1},speed:{value:speed},hullInverse:{value:new T.Matrix4()}}

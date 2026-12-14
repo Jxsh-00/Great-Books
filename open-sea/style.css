@@ -362,6 +362,23 @@ header button{font-size:13px}
   :is([data-study=harbor],[data-study=return]) .shot:before{background:linear-gradient(#041524fa,#0415248a 13%,transparent 30%,transparent 64%,#03111efa),linear-gradient(270deg,#031420df,#031420ba 36%,transparent 65%)}
 }
 @media(max-width:740px){[data-study] .chapter{font-size:16px}}
+.story [hidden]{display:none!important}
+.story .thought{opacity:var(--fade);translate:0 var(--rise)}
+.story .thought:focus-within{opacity:1}
+.story .thought h1{font-size:min(5.35vw,8.7svh)}
+.story .thought h1:focus{outline:none}
+.story dialog nav a[aria-current]{color:var(--gold)}
+.story dialog nav a{min-height:44px}
+.story dialog{overflow:auto}
+@media(min-aspect-ratio:1001/1000){
+.story .thought{top:45%;left:8%}
+.story [data-scene=encounter] .thought{top:15%;left:6%;transform:none}
+.story [data-scene=encounter]:before{background:linear-gradient(#041524fa,#04152466 13%,transparent 26%,transparent 67%,#031421fa),radial-gradient(ellipse at 12% 18%,#041724ee,transparent 52%)}
+}
+@media(max-aspect-ratio:1/1){
+.story .thought h1{font-size:clamp(30px,min(10.7vw,6.15svh),72px)}
+}
+@media(max-width:740px){.story .chapter{font-size:16px}}
 @media(scripting:none){
 .voyage main{height:100svh}
 .pins,.voyage button,.local,.arrows{display:none}

@@ -1,3 +1,5 @@
+import {journey} from './journey.js'
+import {controls} from './controls.js'
 import {studies,frameAt} from './studies.js'
 import {clamp,smooth} from './timeline.js'
 const $=s=>document.querySelector(s)
@@ -14,7 +16,9 @@ const posters={
   dive:[50,50,'dive','dive','dive']
 }
 const seaDescription=$('picture img').alt
-const timeline=(p,aspect)=>frameAt(id,p,aspect)
+const story=!params.has('study')
+const timeline=(p,aspect)=>story?journey(p,aspect):frameAt(id,p,aspect)
+const ui=story?controls(go):null
 if(id!=='sea'){
   const [number,name,topic,link,caption,labels,description]=studies[id]
   document.title=name+' · Asset study'
@@ -37,6 +41,7 @@ if(id!=='sea'){
     lines[i].innerHTML=caption
   })
 }
+let commanded
 let lastQuality='auto'
 let width,height,range,progress=0,active=-1,raf=0,stage,loading=false,fault=false
 let visible=true,previous=0,clock=fixed?Number(params.get('time')):1.6,low=false,dirty=true,sound
@@ -46,7 +51,12 @@ const isStill=()=>fault||select.value==='static'||motion.matches
 const awake=()=>visible&&!document.hidden&&!menu.open
 function status(message){$('output').textContent=message}
 function request(){if(!raf && awake())raf=requestAnimationFrame(frame)}
-function go(p){scrollTo({top:clamp(p)*range,behavior:'instant'});dirty=true;request()}
+function go(p){
+  const value=clamp(p)
+  scrollTo({top:value*range,behavior:'instant'})
+  commanded={y:scrollY,value}
+  dirty=true;request()
+}
 function measure(){
   width=shot.clientWidth;height=shot.clientHeight
   range=Math.max(1,document.documentElement.scrollHeight-innerHeight)
@@ -57,6 +67,7 @@ function resize(){
   go(saved)
 }
 function renderUI(beat){
+  if(story)return ui.render(beat,isStill()||!stage,select.value)
   const i=beat.index
   const k=smooth(0,.25,progress)
   if(id==='harbor'||id==='return'){
@@ -107,19 +118,48 @@ function fail(reason){
   active=-1;dirty=true
   request()
 }
+const modules={harbor:()=>import('./harbor.js'),dive:()=>import('./dive.js')}
+const pending=new Set(),loaded=new Set()
+let wanted=[]
+function prepare(beat){
+  const n=beat.c.number
+  wanted=Object.keys(modules).filter(k=>k==='harbor'?n<=4||n>=9:n===6)
+  if(n===5)wanted.push(beat.p<.5?'harbor':'dive')
+  for(const key of loaded)if(!wanted.includes(key)){
+    stage.release(key);loaded.delete(key)
+  }
+  for(const key of wanted)if(!pending.has(key)&&!loaded.has(key)){
+    pending.add(key)
+    modules[key]().then(module=>{
+      if(stage&&!isStill()&&wanted.includes(key)){
+        stage.mount(key,module);loaded.add(key)
+      }
+    }).catch(e=>{if(wanted.includes(key))fail(e.message)}).finally(()=>{
+      pending.delete(key);dirty=true;request()
+    })
+  }
+  return !beat.environment||loaded.has(beat.environment)
+}
 function frame(now){
   raf=0
   if(!awake())return
   const ms=previous?now-previous:0,dt=Math.min(ms/1000,.06)
   previous=now
-  progress=clamp(scrollY/range)
+  if(scrollY!==commanded?.y)commanded=null
+  progress=commanded?.value??clamp(scrollY/range)
   const beat=timeline(progress,width/height)
   if(dirty){renderUI(beat);dirty=false}
   if(!stage||isStill())return
   try{
+    if(story&&!prepare(beat)){
+      document.body.classList.remove('live')
+      ui.render(beat,true,select.value)
+      return
+    }
     if(!fixed)clock+=dt
     stage.draw(beat,clock,dt,fixed)
     if(fault)return
+    if(story&&!document.body.classList.contains('live'))ui.render(beat,false,select.value)
     document.body.classList.add('live')
     if(ms>0 && !fixed){
       if(debug){samples.push(ms);if(samples.length>1200)samples.shift()}
@@ -171,7 +211,7 @@ addEventListener('pagehide',e=>{
 })
 addEventListener('pageshow',suspension)
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Context lost')})
-canvas.addEventListener('webglcontextrestored',()=>{stage?.dispose();stage=null;fault=false;configure()})
+canvas.addEventListener('webglcontextrestored',()=>{stage?.dispose();stage=null;loaded.clear();fault=false;configure()})
 motion.addEventListener('change',configure)
 select.onchange=configure
 $('.still').onclick=()=>{
@@ -183,6 +223,7 @@ for(const btn of document.querySelectorAll('.chap,.chapter')){
 }
 menu.onclose=suspension
 document.addEventListener('click',event=>{
+  if(story)return
   const link=event.target.closest('a[href^="#sea-"]')
   if(!link||event.ctrlKey||event.metaKey||event.shiftKey)return
   event.preventDefault()
@@ -209,10 +250,11 @@ $('.sound').onclick=async()=>{
 }
 measure()
 const target=location.hash.match(/^#sea-(\d+)$/)
-if(target||params.has('at'))go(target?Number(target[1])/100:Number(params.get('at'))||0)
+if(story)go(ui.target())
+else if(target||params.has('at'))go(target?Number(target[1])/100:Number(params.get('at'))||0)
 configure()
 if(debug)window.seaReview={
-  get state(){return {progress,clock,active,low,fault,stats:stage?.stats(),shot:timeline(progress,width/height)}},
+  get state(){return {scheduled:!!raf,progress,clock,active:story?timeline(progress,width/height).index:active,low,fault,stats:stage?.stats(),shot:timeline(progress,width/height)}},
   get samples(){return samples.slice()},reset(){samples.length=0},
   still(){if(!stage||isStill())return;stage.draw(timeline(progress,width/height),clock,0,true);return canvas.toDataURL('image/webp',.86)}
 }

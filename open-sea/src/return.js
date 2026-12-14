@@ -1,8 +1,10 @@
 const q=new URLSearchParams(location.search)
+import {chapters} from './journey.js'
+const chapter=chapters.find(c=>c.id===q.get('chapter'))
 const p=Number(q.get('from'))
 const quality=q.get('quality')
 if(p>=0 && p<=1){
-  const params=new URLSearchParams({at:p})
+  const params=new URLSearchParams(chapter?{}:{at:p})
   const study=q.get('study')
   const names={harbor:'Hemingway’s Cuba',return:'Return',dive:'The encounter',light:'The struggle'}
   if(Object.hasOwn(names,study)){
@@ -10,5 +12,8 @@ if(p>=0 && p<=1){
     document.querySelector('.return').lastChild.data=names[study]
   }
   if(['high','lean','static'].includes(quality))params.set('quality',quality)
-  document.querySelector('.return').href='index.html?'+params
+  const link=document.querySelector('.return')
+  if(chapter)link.lastChild.data=chapter.name
+  if(study==='sea')params.set('study','sea')
+  link.href='index.html'+(params.size?'?'+params:'')+(chapter?'#'+chapter.id+'/'+p:'')
 }

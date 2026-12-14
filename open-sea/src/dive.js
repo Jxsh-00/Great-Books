@@ -138,10 +138,16 @@ export function install(scene,u,camera){
   shoalGeometry.setAttribute('position',new T.Float32BufferAttribute(school,3))
   const shoal=new T.Mesh(shoalGeometry,new T.MeshBasicMaterial({color:0x03222c,side:T.DoubleSide,transparent:true,depthWrite:false}))
   group.add(water,fish,specks,shoal);scene.add(group)
+  const thread=new T.Line(new T.BufferGeometry().setFromPoints([
+    new T.Vector3(.64,.41,.45),new T.Vector3(1.02,.13,2.4),new T.Vector3(1.3,-.37,6)
+  ]),new T.LineBasicMaterial({color:0xffefbf,transparent:true}))
+  scene.add(thread)
   // Match the boat to the water's veil just before the underwater cut.
   const mist=new T.FogExp2(new T.Color().setRGB(.03,.2,.25,T.SRGBColorSpace),0)
   scene.fog=mist
   return ({depth,veil},time,lean)=>{
+    thread.visible=!depth
+    thread.material.opacity=.86*(1-veil)
     mist.density=depth?0:veil*veil*.87
     group.visible=depth>0
     if(!group.visible)return

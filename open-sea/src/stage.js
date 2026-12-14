@@ -19,6 +19,21 @@ export function createStage(canvas,fail,pack) {
   const noise=noiseField(),sea=ocean(noise),{boat,rig}=makeSkiff()
   const u=sea.uniforms
   const extra=pack?.install(scene,u,camera)
+  const groups=new Map()
+  function mount(key,module){
+    if(disposed||groups.has(key))return
+    const root=new T.Group()
+    const update=module.install(root,u,camera)
+    groups.set(key,{root,update})
+    scene.add(root)
+  }
+  function release(key){
+    const entry=groups.get(key)
+    if(!entry)return
+    scene.remove(entry.root)
+    entry.root.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+    groups.delete(key)
+  }
   const bronze=new T.Color(0xff9a55),moon=new T.Color(0xa2d4ff)
   const blue=new T.Color(0x466e95),sky=new T.Color(0xc8ddea)
   u.port.value=rig.sides[0].contact
@@ -74,6 +89,16 @@ export function createStage(canvas,fail,pack) {
     hemi.intensity*=1-.34*dusk
     boat.visible=sea.surface.visible=sea.sky.visible=!depth
     extra?.(shot,time,lean)
+    if(!extra){
+      scene.fog=null
+      for(const [key,{root,update}] of groups){
+        root.visible=key===shot.environment
+        if(root.visible){
+          update(shot,time,lean)
+          scene.fog=root.fog??null
+        }
+      }
+    }
     renderer.render(scene,camera)
     if(broken)fail('Shader unavailable')
   }
@@ -83,5 +108,5 @@ export function createStage(canvas,fail,pack) {
     scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})
     sun.shadow.dispose();noise.dispose();renderer.dispose()
   }
-  return {draw,resize,dispose,stats:()=>({...renderer.info.render,...renderer.info.memory,width:canvas.width,height:canvas.height})}
+  return {draw,resize,dispose,mount,release,stats:()=>({groups:[...groups.keys()],...renderer.info.render,...renderer.info.memory,width:canvas.width,height:canvas.height})}
 }
