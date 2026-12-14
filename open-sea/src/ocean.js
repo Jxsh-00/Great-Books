@@ -48,7 +48,7 @@ function grid(lean){
   return g
 }
 const common=`
-uniform float clock,day,haze,rest,dusk,night,shore,veil;
+uniform float clock,day,haze,attack,rest,dusk,night,shore,veil;
 uniform vec3 sun;
 uniform sampler2D grain;
 varying vec3 world;
@@ -97,6 +97,14 @@ void main(){
 const fragment=common+`
 varying vec2 gradient;
 uniform mat4 hullInverse;
+// Shadow of a passing fish in the local horizontal plane, facing +Y.
+float shark(vec2 q,float phase){
+  q.x+=.12*sin(phase+q.y*2.)*smoothstep(.1,1.7,-q.y);
+  float body=length(q*vec2(3.9,.75));
+  float fins=abs(q.x)+abs(q.y-.27+.71*abs(q.x))*2.3;
+  float tail=abs(q.x)*1.67+abs(q.y+1.06+.93*abs(q.x))*3.1;
+  return 1.-smoothstep(.85,1.12,min(body,min(fins*1.31,tail*1.29)));
+}
 uniform vec3 port,starboard;
 float bladeWash(vec3 blade,float noiseValue){
   vec2 d=world.xz-blade.xy;
@@ -197,6 +205,14 @@ void main(){
   col=mix(col,horizon(),1.-exp(-pow(dist*(.00035+.0028*haze),1.4)));
   col*=mix(vec3(1.),vec3(.8,.65,.63),dusk);
   col*=mix(vec3(1.),vec3(.43,.56,.78),night);
+  if(attack>0.){
+    vec2 q=world.xz+g*.32;
+    float a=shark(spin*(q-vec2(2.37+.6*sin(t),.51+2.1*cos(t*.64))),t*3.2);
+    float b=shark(-spin*(q-vec2(2.67+.87*cos(t*.84),-2.35+1.2*sin(t*.64))),t*3.56);
+    float c=shark(spin*(q-vec2(-1.87,1.+2.5*sin(t*.58))),t*3.);
+    col*=1.-.78*attack*max(a,max(b,c));
+    col+=.155*attack*smoothstep(.57,.79,crest.b)*exp(-abs(q.x-1.6)*3.-abs(q.y)*.42);
+  }
   if(veil>0.){
     float front=smoothstep(.0,1.,veil+.43*(crest.b-.5)*sin(3.14159*veil));
     col=mix(col,vec3(.03,.2,.25),front);
@@ -205,7 +221,7 @@ void main(){
   gl_FragColor=vec4(col,1.);
 }`
 export function ocean(noise){
-  const uniforms={rest:{value:0},dusk:{value:0},night:{value:0},shore:{value:0},veil:{value:0},port:{value:null},starboard:{value:null},grain:{value:noise},clock:{value:0},day:{value:0},sun:{value:new T.Vector3()},haze:{value:0},detail:{value:1},speed:{value:speed},hullInverse:{value:new T.Matrix4()}}
+  const uniforms={attack:{value:0},rest:{value:0},dusk:{value:0},night:{value:0},shore:{value:0},veil:{value:0},port:{value:null},starboard:{value:null},grain:{value:noise},clock:{value:0},day:{value:0},sun:{value:new T.Vector3()},haze:{value:0},detail:{value:1},speed:{value:speed},hullInverse:{value:new T.Matrix4()}}
   const surface=new T.Mesh(grid(false),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide}))
   const sky=new T.Mesh(new T.SphereGeometry(2850,40,22),new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:common+'void main(){world=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',

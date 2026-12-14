@@ -3,7 +3,7 @@ import * as T from 'three'
 // Thin, swept fins share the body's tail beat in local space.
 // X runs from the tip of the bill to the fork. Dorsal is +Y.
 const {sin,cos,PI}=Math
-function marlin(u){
+export function marlin(u){
   const points=[],colors=[],indices=[]
   function patch(nx,ny,sample){
     const base=points.length/3
@@ -16,7 +16,7 @@ function marlin(u){
   }
   const color=hex=>new T.Color(hex)
   const navy=color(0x092446),silver=color(0x9dc2c2),blue=color(0x105487)
-  const width=t=>.385*Math.pow(Math.max(0,sin(t*PI)),.71)*(1.37-.87*t)+.048
+  const width=t=>.367*Math.pow(Math.max(0,sin(t*PI)),.71)*(1.37-.87*t)+.048
   const center=t=>.07*sin(t*3.6)+.08*t-.047
   patch(144,48,(t,r)=>{
     const a=r*PI*2,h=sin(a),w=width(t)
@@ -39,8 +39,8 @@ function marlin(u){
   fin([1.5,.19,0],[1.88,.1,0],[1.89,.315,0],[-.07,-.02,0])
   fin([.84,-.24,0],[1.27,-.16,0],[1.53,-.58,0],[-.09,.083,0],blue,silver)
   for(const s of [-1,1]){
-    fin([2.11,0,0],[2.52,0,0],[3.01,s*1.18,-.085],[-.09,.025*s,0])
-    fin([-1.06,-.065,s*.265],[-.67,-.215,s*.251],[.27,-.72,s*.61],[-.049,-.069,.04*s],navy,silver)
+    fin([2.11,0,0],[2.52,0,0],[3.01,s*1.18,-.085],[-.106,.045*s,0])
+    fin([-1.06,-.065,s*.265],[-.67,-.215,s*.251],[.27,-.72,s*.61],[-.065,-.04,.06*s],navy,silver)
     fin([-1.05,-.29,s*.117],[-.94,-.33,s*.12],[-.49,-.6,s*.17],[-.04,.01,0])
     // Silver gill cover, orbital rim and dark pupil.
     patch(28,4,(t,r)=>{
@@ -55,7 +55,7 @@ function marlin(u){
   g.setAttribute('position',new T.Float32BufferAttribute(points,3))
   g.setAttribute('tint',new T.Float32BufferAttribute(colors,3))
   g.setIndex(indices);g.computeVertexNormals()
-  return new T.Mesh(g,new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:`
+  return new T.Mesh(g,new T.ShaderMaterial({uniforms:{...u,opacity:{value:1}},side:T.DoubleSide,vertexShader:`
     attribute vec3 tint;
     varying vec3 p,n,c;
     uniform float clock;
@@ -63,13 +63,14 @@ function marlin(u){
       p=position;
       float wave=clock*1.85-position.x*1.45;
       float flex=smoothstep(-1.,3.,position.x);
-      p.z+=.34*flex*sin(wave);
+      p.z+=.29*flex*sin(wave)+.033*sin(clock*1.85-p.x*.85);
+      p.y+=.026*flex*cos(wave);
       n=normalize(normal+vec3(.46*flex*cos(wave)*normal.z,0.,0.));
       c=sqrt(tint);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,fragmentShader:`
     uniform sampler2D grain;
-    uniform float clock,veil;
+    uniform float clock,veil,opacity;
     varying vec3 p,n,c;
     void main(){
       vec3 N=normalize(n);
@@ -84,7 +85,7 @@ function marlin(u){
       col+=vec3(.39,.41,.38)*pow(max(0.,dot(N,vec3(.03,.32,.946))),41.)*(.42+grainy*.51)*b.b;
       col+=vec3(.8,.85,.76)*light*(.53*gleam+.096*rim+.135*pow(light,24.));
       col=mix(col,vec3(.04,.21,.27),.15+.12*rim);
-      gl_FragColor=vec4(mix(col,vec3(.03,.2,.25),veil),1.);
+      gl_FragColor=vec4(mix(col,vec3(.03,.2,.25),veil),opacity);
     }`}))
 }
 

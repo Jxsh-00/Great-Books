@@ -420,7 +420,41 @@ body:not(.story) .shot[data-scene=prologue] footer{display:none}
 }
 .story [data-scene=return]:before{background:linear-gradient(#041524fa,transparent 24%,transparent 73%,#03111efa),radial-gradient(ellipse at 85% 28%,#031420c9,transparent 53%)}
 @media(max-aspect-ratio:1/1){.story [data-scene=return]:before{background:linear-gradient(#041524fa,#041524c9 33%,transparent 58%,transparent 72%,#03111efa)}}
+
+.story [data-scene=reflection] .thought{left:0;right:0;top:36%;transform:translateY(-50%);text-align:center}
+.story [data-scene=reflection]:before{background:linear-gradient(#031422d9,#05182782 46%,transparent 69%,#031422f5)}
+.story [data-scene=reflection] .deep{display:flex;width:fit-content;margin-inline:auto}
+.story [data-scene=reflection] .finish{gap:clamp(13px,2.6vw,42px)}
+.story [data-scene=loss] .thought{top:56%}
+@media(max-aspect-ratio:1/1){
+.story [data-scene=reflection] .thought h1{font-size:min(10.1vw,6.3svh)}
+.story [data-scene=reflection] footer{flex-direction:column}
+.story [data-scene=loss] .thought{top:14%}
+}
+@media(max-width:365px){.story .finish a{font-size:12px}}
+@media(orientation:landscape) and (max-height:520px){
+.story [data-scene=reflection] .thought{top:45%}
+}
+
+@media(prefers-reduced-motion:no-preference){
+.story .title{animation:appear .7s cubic-bezier(.22,1,.36,1)}
+@keyframes appear{from{transform:translateY(12px);opacity:0}}
+}
+.credits{display:flex;color:var(--foam)}
+.pages:has(.ref:target) #t9{display:block}
+.pagesheet .ref{padding-left:1.45em;text-indent:-1.45em;scroll-margin-top:66px}
+.pagesheet .ref:target{background:#e6decc}
+.pagesheet :is(.citation,.ref a){display:inline;font:inherit;min-height:0;color:#195361;text-decoration:underline;text-decoration-color:#967938;overflow-wrap:anywhere}
+.pagesheet :focus-visible{outline-color:#74511d}
+.pagesheet nav{max-height:calc(100svh - 46px);overflow-y:auto}
+@media(max-width:740px){.pagesheet nav{max-height:none}}
 @media(scripting:none){
+#chapters{max-width:920px;width:90%;margin:4rem auto;font-size:18px}
+#chapters section{margin-bottom:4rem}
+#chapters h2{font-size:clamp(32px,6vw,52px);margin-block:18px}
+#chapters img{width:100%;display:block}
+#chapters a{color:#f3cf90;text-decoration:underline}
+.shot[data-scene=prologue] .brand{pointer-events:none}
 .voyage main{height:100svh}
 .pins,.voyage button,.local,.arrows,.shot .begin{display:none}
 .offline{position:absolute;bottom:5%;left:7%}

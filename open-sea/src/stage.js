@@ -18,6 +18,10 @@ export function createStage(canvas,fail,pack) {
   const sun=new T.DirectionalLight(0xffdeb0,3.6),hemi=new T.HemisphereLight(0xc8ddea,0x517078,1.13)
   const noise=noiseField(),sea=ocean(noise),{boat,rig}=makeSkiff()
   const u=sea.uniforms
+  const cord=new T.Line(new T.BufferGeometry().setFromPoints([
+    new T.Vector3(),new T.Vector3(1,.52,.1),new T.Vector3(2,-.01,-.7),new T.Vector3(2.47,-.31,-1.12)
+  ]),new T.LineBasicMaterial({color:0xf9deb2,transparent:true}))
+  boat.add(cord)
   const extra=pack?.install(scene,u,camera)
   const groups=new Map()
   function mount(key,module){
@@ -46,6 +50,7 @@ export function createStage(canvas,fail,pack) {
   const fill=new T.DirectionalLight(0xffddaf,1.28)
   fill.position.set(5,3,3)
   scene.add(fill,sun,hemi,boat,sea.surface,sea.sky)
+  const surfaceMist=new T.FogExp2(new T.Color().setRGB(.03,.2,.25,T.SRGBColorSpace),0)
   const warm=new T.Color(0xffce92),pale=new T.Color(0xffedd6)
   let float=null,lean=false,disposed=false
   function resize(w,h,low){
@@ -63,6 +68,13 @@ export function createStage(canvas,fail,pack) {
     boat.updateMatrix()
     boat.matrixWorld.copy(boat.matrix)
     rig.stroke(time,shot.rest,shot.bones)
+    cord.visible=shot.c?.number===7||shot.c?.number===8&&shot.p<.23
+    if(cord.visible){
+      const grip=rig.sides[1].palm.position
+      cord.geometry.attributes.position.setXYZ(0,grip.x,grip.y,grip.z)
+      cord.geometry.attributes.position.needsUpdate=true
+      cord.material.opacity=.88*(1-shot.veil)
+    }
     u.hullInverse.value.copy(boat.matrixWorld).invert()
     const {pitch,az,x,y,height,z,distance,fov,noon,sunAngle,sunHeight,haze}=shot
     const r=distance*Math.cos(pitch)
@@ -80,6 +92,7 @@ export function createStage(canvas,fail,pack) {
     fill.intensity=1.36-noon*.57
     hemi.intensity=1.12+noon*.36
     const {dusk,night,shore,depth,veil}=shot
+    u.attack.value=shot.attack??0
     u.rest.value=shot.rest??0
     u.dusk.value=dusk;u.night.value=night;u.shore.value=shore;u.veil.value=veil
     sun.color.lerp(bronze,dusk).lerp(moon,night)
@@ -104,8 +117,21 @@ export function createStage(canvas,fail,pack) {
         }
       }
     }
+    if(shot.c?.number===7&&!depth&&veil){
+      surfaceMist.density=veil*veil*.59
+      scene.fog=surfaceMist
+    }
     renderer.render(scene,camera)
     if(broken)fail('Shader unavailable')
+  }
+  function geometryBytes(){
+    const unique=new Set()
+    scene.traverse(o=>{
+      if(!o.geometry)return
+      for(const a of Object.values(o.geometry.attributes))unique.add(a.array)
+      if(o.geometry.index)unique.add(o.geometry.index.array)
+    })
+    return [...unique].reduce((n,a)=>n+a.byteLength,0)
   }
   function dispose(){
     if(disposed)return
@@ -113,5 +139,5 @@ export function createStage(canvas,fail,pack) {
     scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})
     sun.shadow.dispose();noise.dispose();renderer.dispose()
   }
-  return {draw,resize,dispose,mount,release,stats:()=>({groups:[...groups.keys()],...renderer.info.render,...renderer.info.memory,width:canvas.width,height:canvas.height})}
+  return {draw,resize,dispose,mount,release,geometryBytes,stats:()=>({groups:[...groups.keys()],...renderer.info.render,...renderer.info.memory,width:canvas.width,height:canvas.height})}
 }

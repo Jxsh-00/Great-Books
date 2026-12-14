@@ -12,6 +12,7 @@ if(p>=0 && p<=1){
     document.querySelector('.return').lastChild.data=names[study]
   }
   if(['high','lean','static'].includes(quality))params.set('quality',quality)
+  if(q.get('audio')==='on')params.set('audio','on')
   const link=document.querySelector('.return')
   if(chapter)link.lastChild.data=chapter.name
   if(study==='sea')params.set('study','sea')

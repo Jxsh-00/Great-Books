@@ -1,7 +1,9 @@
 import * as T from 'three'
 
+import {marlin} from './dive.js'
+
 // A single indexed mesh for the backbone, ribs, forked tail and lashings.
-export function install(root){
+export function install(root,u){
   const pos=[],index=[]
   function arc(points,r){
     const tube=new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),10,r,5)
@@ -22,8 +24,21 @@ export function install(root){
   for(const z of [-1.22,1.38])arc([[.54,.42,z],[.96,.37,z],[1.36,.29,z],[1.37,-.06,z]],.021)
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.computeVertexNormals()
-  root.add(new T.Mesh(g,new T.MeshStandardMaterial({color:0xe7d6b6,roughness:.84})))
+  const frame=new T.Mesh(g,new T.MeshStandardMaterial({color:0xe7d6b6,roughness:.84}))
+  const catchFish=marlin({...u,clock:{value:1.8}})
+  catchFish.rotation.set(0,-Math.PI/2,-.04)
+  catchFish.position.set(1.12,.225,0)
+  root.add(frame,catchFish)
   return (shot,time,lean,boat)=>{
+    const scale=shot.catchScale??1
+    frame.visible=shot.bones>.018
+    catchFish.visible=shot.bones<.98&&scale>0
+    if(catchFish.visible){
+      // A quiet dissolve from the secured fish to the ribs.
+      catchFish.material.transparent=true
+      catchFish.material.uniforms.opacity.value=1-shot.bones
+      catchFish.scale.set(.96,scale*(1-shot.bones*.82),scale*(1-shot.bones*.82))
+    }
     root.position.copy(boat.position)
     root.rotation.copy(boat.rotation)
   }

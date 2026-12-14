@@ -123,16 +123,28 @@ function fail(reason){
   active=-1;dirty=true
   request()
 }
+let mixKey='',filter,gain
+function ambience(beat){
+  if(!sound||!filter)return
+  const key=beat.depth?'deep':beat.night>.45?'night':beat.shore>.5?'quay':'sea'
+  if(key===mixKey)return
+  mixKey=key
+  const [cutoff,volume]={deep:[235,.44],quay:[580,.62],night:[390,.53],sea:[970,.92]}[key]
+  filter.frequency.setTargetAtTime(cutoff,sound.currentTime,.42)
+  gain.gain.setTargetAtTime(volume,sound.currentTime,.53)
+}
 const modules={catch:()=>import('./catch.js'),harbor:()=>import('./harbor.js'),dive:()=>import('./dive.js')}
 const pending=new Set(),loaded=new Set()
 let wanted=[]
 function prepare(beat){
   const n=beat.c.number
-  wanted=Object.keys(modules).filter(k=>k==='harbor'?n<=4||n===9:k==='catch'?n===9:n===6)
-  if(n===5)wanted.push(beat.p<.5?'harbor':'dive')
-  for(const key of loaded)if(!wanted.includes(key)){
-    stage.release(key);loaded.delete(key)
-  }
+  if(n===1&&beat.p===0&&!stage.stats().frame)return true
+  wanted=Object.keys(modules).filter(k=>k==='harbor'?n<=4||n>=9||n===8&&beat.p>.6:k==='catch'?n>=8||n===7&&beat.p>.65:n===6||n===7&&beat.p<.52)
+  if(n===5&&beat.p<.42)wanted.push('harbor')
+  if(n===5&&beat.p>.53)wanted.push('dive')
+  if(n===10&&beat.p>.68)wanted=[]
+  // Three bounded slots. Reusing them avoids rebuilding the waterfront
+  // during fast reversals. Still mode and page teardown release them.
   for(const key of wanted)if(!pending.has(key)&&!loaded.has(key)){
     pending.add(key)
     modules[key]().then(module=>{
@@ -143,7 +155,7 @@ function prepare(beat){
       pending.delete(key);dirty=true;request()
     })
   }
-  return (!beat.environment||loaded.has(beat.environment))&&(beat.bones==null||loaded.has('catch'))
+  return (!beat.environment||loaded.has(beat.environment))&&(beat.bones==null||!wanted.includes('catch')||loaded.has('catch'))
 }
 function frame(now){
   raf=0
@@ -153,6 +165,7 @@ function frame(now){
   if(scrollY!==commanded?.y)commanded=null
   progress=commanded?.value??clamp(scrollY/range)
   const beat=timeline(progress,width/height)
+  ambience(beat)
   if(dirty){renderUI(beat);dirty=false}
   if(!stage||isStill())return
   try{
@@ -189,11 +202,18 @@ async function configure(){
   active=-1;previous=0;dirty=true;durations.length=0
   low=select.value==='lean'
   request()
-  if(still||loading)return
+  if(still){
+    for(const key of loaded)stage?.release(key)
+    loaded.clear();wanted=[]
+    return
+  }
+  if(loading)return
   try{
     if(!stage){
       loading=true
-      const {createStage}=await import('./stage.js')
+      const waiting=setTimeout(()=>{if(loading&&!isStill())status('Loading scene · Guide available')},1400)
+      const {createStage}=await import('./stage.js').finally(()=>clearTimeout(waiting))
+      if(!isStill())status('')
       const pack=id==='dive'?await import('./dive.js'):
         ['harbor','return'].includes(id)?await import('./harbor.js'):null
       if(!isStill())stage=createStage(canvas,fail,pack)
@@ -211,7 +231,7 @@ document.addEventListener('visibilitychange',suspension)
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;suspension()}).observe(shot)
 addEventListener('pagehide',e=>{
   cancelAnimationFrame(raf);raf=0
-  if(!e.persisted){stage?.dispose();sound?.close()}
+  if(!e.persisted){wanted=[];stage?.dispose();sound?.close()}
   else sound?.suspend()
 })
 addEventListener('pageshow',suspension)
@@ -244,22 +264,41 @@ $('.sound').onclick=async()=>{
       sound=new AudioContext()
       const buffer=sound.createBuffer(1,sound.sampleRate*8,sound.sampleRate),data=buffer.getChannelData(0)
       for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(.085+.037*Math.cos(i*4*Math.PI/data.length))
-      const source=sound.createBufferSource(),filter=sound.createBiquadFilter()
+      const source=sound.createBufferSource()
+      filter=sound.createBiquadFilter();gain=sound.createGain()
       filter.type='lowpass';filter.frequency.value=780
-      source.buffer=buffer;source.loop=true;source.connect(filter).connect(sound.destination);source.start()
+      source.buffer=buffer;source.loop=true;source.connect(filter).connect(gain).connect(sound.destination);source.start()
+      ambience(timeline(progress,width/height))
     }
     const on=$('.sound').getAttribute('aria-pressed')==='false'
-    if(on)await sound.resume();else await sound.suspend()
+    if(on){sound.resume().catch(()=>status('Tap Sound to resume'))}else await sound.suspend()
     $('.sound').setAttribute('aria-pressed',String(on));$('#soundState').textContent=on?'On':'Off'
   }catch{status('Audio unavailable')}
 }
+// Keep opt-in on a guide round trip. Resume on a trusted gesture if the
+// browser blocks autoplay on the returning document.
+document.addEventListener('click',event=>{
+  const guide=event.target.closest('a[href*="reader.html"]')
+  if(!guide)return
+  const url=new URL(guide.href)
+  if($('.sound').getAttribute('aria-pressed')==='true')url.searchParams.set('audio','on')
+  else url.searchParams.delete('audio')
+  guide.href=url
+},true)
 measure()
 const target=location.hash.match(/^#sea-(\d+)$/)
 if(story)go(ui.target())
 else if(target||params.has('at'))go(target?Number(target[1])/100:Number(params.get('at'))||0)
 configure()
+if(params.get('audio')==='on'){
+  $('.sound').click()
+  const unlock=()=>{if($('.sound').getAttribute('aria-pressed')==='true'&&awake())sound?.resume()}
+  addEventListener('pointerdown',unlock,{once:true})
+  addEventListener('keydown',unlock,{once:true})
+}
 if(debug)window.seaReview={
   get state(){return {scheduled:!!raf,progress,clock,active:story?timeline(progress,width/height).index:active,low,fault,stats:stage?.stats(),shot:timeline(progress,width/height)}},
+  get geometryBytes(){return stage?.geometryBytes()},
   get samples(){return samples.slice()},reset(){samples.length=0},
   still(){if(!stage||isStill())return;stage.draw(timeline(progress,width/height),clock,0,true);return canvas.toDataURL('image/webp',.86)}
 }
